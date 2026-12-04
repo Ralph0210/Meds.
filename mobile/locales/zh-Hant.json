@@ -1,9 +1,4 @@
 {
-  "greeting": {
-    "morning": "早安",
-    "afternoon": "午安",
-    "evening": "晚安"
-  },
   "date": {
     "today": "今天",
     "tomorrow": "明天",
@@ -20,12 +15,18 @@
   },
   "home": {
     "loading": "載入中...",
-    "emptyTitle": "沒有藥物",
-    "emptyDesc": "今天沒有排定的藥物。"
+    "emptyTitle": "沒有排定的藥物",
+    "emptyDesc": "這天沒有需要服用的藥物。",
+    "noMedsTitle": "尚無藥物",
+    "noMedsDesc": "新增藥物以開始追蹤服藥紀錄。"
   },
   "manager": {
     "title": "管理",
-    "unnamedMedication": "未命名藥物"
+    "unnamedMedication": "未命名藥物",
+    "footer": {
+      "one": "1 種藥物",
+      "other": "%{count} 種藥物"
+    }
   },
   "button": {
     "addMedication": "新增藥物",
@@ -34,9 +35,9 @@
     "cancel": "取消",
     "delete": "刪除",
     "close": "關閉",
-    "gotIt": "了解"
+    "gotIt": "了解",
+    "save": "儲存"
   },
-
   "settings": {
     "title": "設定",
     "feedback": "提供回饋",
@@ -57,23 +58,24 @@
   },
   "about": {
     "appName": "Meds.",
-    "version": "版本 1.0.1",
     "desc": "簡單、安全的追蹤您藥物的服用。",
-    "madeWith": "為重視隱私的人打造。"
+    "madeWith": "為重視隱私的人打造。",
+    "versionLine": "版本 %{version}"
   },
   "history": {
-    "medications": "藥物",
-    "noActive": "沒有使用中的藥物。",
-    "medication": "藥物"
+    "previousMonth": "上個月",
+    "nextMonth": "下個月",
+    "emptyTitle": "尚無紀錄",
+    "emptyDesc": "新增藥物後，服藥狀況會顯示在這裡。"
   },
   "onboarding": {
     "slide1Title": "用您的方式追蹤藥物",
     "slide1Body": "一個簡單的工具幫助您記住。無需帳號、無追蹤、無廣告。",
     "slide1Button": "開始使用",
     "slide2Title": "使用方式",
-    "slide2Step1": "在設定中新增您的藥物",
-    "slide2Step2": "標記已服用",
-    "slide2Step3": "就這樣",
+    "slide2Step1": "新增您的藥物",
+    "slide2Step2": "服用後勾選",
+    "slide2Step3": "接收溫和的提醒",
     "slide2Button": "繼續",
     "slide3Title": "您的資料屬於您",
     "slide3Body": "所有資料都儲存在您的裝置上。我們無法看到您的資料——它完全屬於您。",
@@ -81,13 +83,13 @@
   },
   "form": {
     "name": "名稱",
-    "namePlaceholder": "例如：降血糖藥",
+    "namePlaceholder": "藥物名稱",
     "take": "服用",
     "frequency": "頻率",
     "onceDay": "每天一次",
     "twiceDay": "每天兩次",
     "threeDay": "每天三次",
-    "customSchedule": "自訂時程",
+    "customSchedule": "自訂",
     "setDuration": "設定期間",
     "startDate": "開始日期",
     "cycleLength": "週期長度（天）",
@@ -104,7 +106,27 @@
     "courseDuration": "期間",
     "intervalSchedule": "每 X 天",
     "cyclicSchedule": "循環服用",
-    "days": "天"
+    "days": "天",
+    "unit": "單位",
+    "newTitle": "新增藥物",
+    "editTitle": "編輯藥物",
+    "dose": "劑量",
+    "amount": "數量",
+    "schedule": "時程",
+    "doseN": "第 %{n} 次",
+    "timeOfDay": "服用時段",
+    "specificTime": "指定時間…",
+    "removeTime": "移除時間",
+    "at": "時間",
+    "addTime": "新增時間",
+    "duration": "期間",
+    "durationFooterOn": "療程結束後，藥物將不再顯示於「今天」。",
+    "durationFooterOff": "適用於有結束日期的療程，例如抗生素。",
+    "length": "長度",
+    "reminders": "提醒",
+    "remindersFooter": "同一時間有多種藥物時，只會收到一則通知。",
+    "remindMe": "提醒我",
+    "appearance": "外觀"
   },
   "alert": {
     "error": "錯誤",
@@ -129,7 +151,10 @@
   "unit": {
     "pill": "顆",
     "mg": "毫克",
-    "ml": "毫升"
+    "ml": "毫升",
+    "pills": "顆",
+    "mgs": "毫克",
+    "mls": "毫升"
   },
   "time": {
     "morning": "早上",
@@ -139,5 +164,70 @@
     "beforeMeal": "飯前",
     "afterMeal": "飯後",
     "time": "時間"
+  },
+  "tabs": {
+    "today": "今天",
+    "history": "紀錄",
+    "medications": "藥物"
+  },
+  "summary": {
+    "scheduled": {
+      "one": "排定 1 次服藥",
+      "other": "排定 %{count} 次服藥"
+    },
+    "futureHint": "到當天即可勾選。",
+    "allDone": "全部完成",
+    "allDoneDetail": {
+      "one": "已服用今日藥物",
+      "other": "已服用全部 %{count} 次"
+    },
+    "progress": "已服用 %{taken}／%{total}",
+    "next": "下一次：%{slot}",
+    "missed": {
+      "one": "1 次未服用",
+      "other": "%{count} 次未服用"
+    }
+  },
+  "course": {
+    "day": "第 %{day}／%{total} 天",
+    "quantity": "療程共 %{total} %{unit}"
+  },
+  "schedule": {
+    "timesPerDay": {
+      "one": "每天一次",
+      "other": "每天 %{count} 次"
+    }
+  },
+  "color": {
+    "red": "紅色",
+    "orange": "橘色",
+    "yellow": "黃色",
+    "green": "綠色",
+    "mint": "薄荷色",
+    "teal": "藍綠色",
+    "blue": "藍色",
+    "indigo": "靛藍色",
+    "purple": "紫色",
+    "pink": "粉紅色",
+    "brown": "棕色",
+    "gray": "灰色"
+  },
+  "icon": {
+    "Pill": "藥丸",
+    "Capsule": "膠囊",
+    "Tablet": "錠劑",
+    "Liquid": "液劑",
+    "Drops": "滴劑",
+    "Injection": "注射",
+    "Inhaler": "吸入器",
+    "Spray": "鼻噴劑",
+    "Powder": "粉劑",
+    "Cream": "乳膏",
+    "Gel": "凝膠",
+    "Foam": "泡沫",
+    "Lotion": "乳液",
+    "Topical": "貼片",
+    "Vial": "小瓶",
+    "Vitamin": "保健品"
   }
 }

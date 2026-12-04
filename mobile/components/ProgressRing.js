@@ -1,17 +1,15 @@
-import React, { useEffect, memo } from "react"
+import { useEffect, memo } from "react"
 import Svg, { Circle, G } from "react-native-svg"
 import Animated, {
   useSharedValue,
   useAnimatedProps,
-  withTiming,
-  Easing,
+  withSpring,
 } from "react-native-reanimated"
-import { Colors } from "../theme"
+import { useTheme } from "../theme"
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle)
 
-// Animated segment component
-const AnimatedSegment = memo(function AnimatedSegment({
+const Segment = memo(function Segment({
   size,
   r,
   rotation,
@@ -24,17 +22,19 @@ const AnimatedSegment = memo(function AnimatedSegment({
   const progress = useSharedValue(completed ? 1 : 0)
 
   useEffect(() => {
-    progress.value = withTiming(completed ? 1 : 0, {
-      duration: 400,
-      easing: Easing.out(Easing.cubic),
+    progress.value = withSpring(completed ? 1 : 0, {
+      damping: 18,
+      stiffness: 140,
     })
   }, [completed, progress])
 
   const animatedProps = useAnimatedProps(() => {
-    const currentDash = progress.value * dashLength
+    const p = Math.max(0, progress.value)
+    const dash = p * dashLength
     return {
-      strokeDasharray: [currentDash, circum - currentDash],
-      strokeOpacity: 0.25 + progress.value * 0.75,
+      strokeDasharray: [dash, circum],
+      // Hide the round cap "dot" a zero-length dash would draw
+      strokeOpacity: Math.min(1, p * 6),
     }
   })
 
@@ -44,7 +44,7 @@ const AnimatedSegment = memo(function AnimatedSegment({
         cx={size / 2}
         cy={size / 2}
         r={r}
-        fill="transparent"
+        fill="none"
         stroke={color}
         strokeWidth={strokeWidth}
         strokeLinecap="round"
@@ -54,96 +54,51 @@ const AnimatedSegment = memo(function AnimatedSegment({
   )
 })
 
+/**
+ * Segmented completion ring: one arc per dose, in the accent color,
+ * filling in as doses are taken.
+ */
 export default function ProgressRing({
-  progress, // 0 to 1 (Legacy support)
-  segments = [], // Array of { color, completed } (New segmented mode)
+  segments = [],
   size = 36,
   strokeWidth = 3,
-  color = Colors.primary, // Fallback color
+  trackColor,
+  color,
 }) {
+  const { colors } = useTheme()
+  const fill = color || colors.accent
   const r = (size - strokeWidth) / 2
   const circum = 2 * Math.PI * r
+  const total = segments.length
 
-  // -- Segmented Mode --
-  // If segments provided (even if empty, meaning no meds), render segments or empty track
-  if (Array.isArray(segments)) {
-    if (segments.length === 0) {
-      // Empty State: Just the track
-      return (
-        <Svg height={size} width={size} viewBox={`0 0 ${size} ${size}`}>
-          <Circle
-            cx={size / 2}
-            cy={size / 2}
-            r={r}
-            fill="transparent"
-            stroke={Colors.surfaceLight} // Subtle gray
-            strokeOpacity={0.3}
-            strokeWidth={strokeWidth}
-          />
-        </Svg>
-      )
-    }
-
-    const total = segments.length
-
-    // Arc length for one segment
-    const arcLength = circum / total
-    // Only show gaps when 3+ segments, and keep them minimal
-    // For 1-2 segments, no gaps needed
-    const gapSize = total > 2 ? (size < 40 ? 1 : 2) : 0
-    const dashLength = Math.max(0, arcLength - gapSize)
-
-    return (
-      <Svg height={size} width={size} viewBox={`0 0 ${size} ${size}`}>
-        {segments.map((seg, i) => {
-          const rotation = -90 + (360 / total) * i
-          return (
-            <AnimatedSegment
-              key={i}
-              size={size}
-              r={r}
-              rotation={rotation}
-              color={seg.color || color}
-              completed={seg.completed}
-              strokeWidth={strokeWidth}
-              dashLength={dashLength}
-              circum={circum}
-            />
-          )
-        })}
-      </Svg>
-    )
-  }
-
-  // -- Legacy Mode (Single Progress) --
-  const strokeDashoffset = circum - progress * circum
+  // Round caps extend each arc by strokeWidth/2 at both ends; leave room.
+  const gap = total > 1 ? strokeWidth + Math.max(1.5, size / 40) : 0
+  const arc = total ? circum / total : 0
+  const dashLength = Math.max(0.01, arc - gap)
 
   return (
-    <Svg height={size} width={size} viewBox={`0 0 ${size} ${size}`}>
-      {/* Track */}
+    <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
       <Circle
         cx={size / 2}
         cy={size / 2}
         r={r}
-        fill="transparent"
-        stroke={color}
-        strokeOpacity={0.2}
+        fill="none"
+        stroke={trackColor || colors.ringTrack}
         strokeWidth={strokeWidth}
       />
-      {/* Progress */}
-      <Circle
-        cx={size / 2}
-        cy={size / 2}
-        r={r}
-        fill="transparent"
-        stroke={color}
-        strokeWidth={strokeWidth}
-        strokeDasharray={`${circum} ${circum}`}
-        strokeDashoffset={strokeDashoffset}
-        rotation="-90"
-        origin={`${size / 2}, ${size / 2}`}
-        strokeLinecap="round"
-      />
+      {segments.map((seg, i) => (
+        <Segment
+          key={i}
+          size={size}
+          r={r}
+          rotation={-90 + (360 / total) * i + (gap / 2 / circum) * 360}
+          color={fill}
+          completed={seg.completed}
+          strokeWidth={strokeWidth}
+          dashLength={dashLength}
+          circum={circum}
+        />
+      ))}
     </Svg>
   )
 }

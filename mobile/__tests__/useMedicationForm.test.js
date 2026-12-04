@@ -2,15 +2,15 @@ import { renderHook, act } from "@testing-library/react-native"
 import { useMedicationForm } from "../hooks/useMedicationForm"
 
 describe("useMedicationForm", () => {
-  it("initializes with default values when no medication is provided", () => {
-    const { result } = renderHook(() => useMedicationForm(null))
+  it("initializes with default values when no medication is provided", async () => {
+    const { result } = await renderHook(() => useMedicationForm(null))
 
     expect(result.current.isNew).toBe(true)
     expect(result.current.form.name).toBe("")
     expect(result.current.form.type).toBe("daily")
   })
 
-  it("initializes with provided medication data", () => {
+  it("initializes with provided medication data", async () => {
     const mockMed = {
       id: 1,
       name: "Aspirin",
@@ -19,7 +19,7 @@ describe("useMedicationForm", () => {
       type: "daily",
       times: ["Morning"],
     }
-    const { result } = renderHook(() => useMedicationForm(mockMed))
+    const { result } = await renderHook(() => useMedicationForm(mockMed))
 
     expect(result.current.isNew).toBe(false)
     expect(result.current.form.name).toBe("Aspirin")
@@ -27,10 +27,10 @@ describe("useMedicationForm", () => {
     expect(result.current.form.dosageUnit).toBe("mg")
   })
 
-  it("updates config correctly", () => {
-    const { result } = renderHook(() => useMedicationForm(null))
+  it("updates config correctly", async () => {
+    const { result } = await renderHook(() => useMedicationForm(null))
 
-    act(() => {
+    await act(() => {
       result.current.updateConfig("testKey", "testValue")
     })
 

@@ -1,49 +1,42 @@
-import { Tabs } from "expo-router"
-import { View } from "react-native"
-import { Home, Calendar, Settings as SettingsIcon } from "lucide-react-native" // Rename to avoid clash
+import { NativeTabs } from "expo-router/native-tabs"
+import { isLiquidGlassAvailable } from "expo-glass-effect"
+import { useTheme } from "../../theme"
+import { t } from "../../lib/i18n"
 
+/**
+ * System tab bar (UITabBarController). On iOS 26+ this is the floating
+ * Liquid Glass bar that minimizes on scroll.
+ *
+ * Automatic content insets are off: TabPage places its large title beside
+ * the header buttons and pads for the bars itself.
+ */
 export default function TabLayout() {
+  const { colors } = useTheme()
   return (
-    <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarStyle: {
-          backgroundColor: "#15161a",
-          borderTopWidth: 0,
-          height: 70,
-          paddingTop: 10,
-          paddingBottom: 10,
-        },
-        tabBarActiveTintColor: "#d0bcff",
-        tabBarInactiveTintColor: "#8e9099",
-        tabBarShowLabel: false,
-        animation: "none", // Disable tab transition animations
-      }}
+    <NativeTabs
+      tintColor={colors.accent}
+      minimizeBehavior={isLiquidGlassAvailable() ? "onScrollDown" : undefined}
     >
-      <Tabs.Screen
-        name="index"
-        options={{
-          tabBarIcon: ({ color }) => <Home size={24} color={color} />,
-          headerShown: true,
-          headerTitle: "",
-          headerTransparent: true,
-          headerStyle: { backgroundColor: "transparent" },
-        }}
-      />
-      <Tabs.Screen
-        name="history"
-        options={{
-          tabBarIcon: ({ color }) => <Calendar size={24} color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="settings"
-        options={{
-          // Hide settings tab if we want, or keep it.
-          // Design didn't explicitly show tab bar, but implied navigation.
-          tabBarIcon: ({ color }) => <SettingsIcon size={24} color={color} />,
-        }}
-      />
-    </Tabs>
+      <NativeTabs.Trigger name="(today)" disableAutomaticContentInsets>
+        <NativeTabs.Trigger.Icon
+          sf={{ default: "checkmark.circle", selected: "checkmark.circle.fill" }}
+          md="check_circle"
+        />
+        <NativeTabs.Trigger.Label>{t("tabs.today")}</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="history" disableAutomaticContentInsets>
+        <NativeTabs.Trigger.Icon sf="calendar" md="calendar_month" />
+        <NativeTabs.Trigger.Label>{t("tabs.history")}</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="medications" disableAutomaticContentInsets>
+        <NativeTabs.Trigger.Icon
+          sf={{ default: "pills", selected: "pills.fill" }}
+          md="medication"
+        />
+        <NativeTabs.Trigger.Label>
+          {t("tabs.medications")}
+        </NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
+    </NativeTabs>
   )
 }

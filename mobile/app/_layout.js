@@ -1,95 +1,125 @@
-import { Slot, Redirect, useSegments } from "expo-router"
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { SafeAreaProvider } from "react-native-safe-area-context"
-import { StatusBar } from "expo-status-bar"
-import { useEffect, useCallback, useRef } from "react"
-import { View, StyleSheet, AppState } from "react-native"
+import { useEffect, useRef } from "react"
+import { AppState } from "react-native"
+import { Stack, ThemeProvider, DarkTheme, DefaultTheme } from "expo-router"
 import * as SplashScreen from "expo-splash-screen"
+import { isLiquidGlassAvailable } from "expo-glass-effect"
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import { StatusBar } from "expo-status-bar"
 import { initDatabase } from "../lib/db"
 import { OnboardingProvider, useOnboarding } from "../hooks/useOnboarding"
 import { useAppStore } from "../store/useAppStore"
-import { Colors } from "../theme"
+import { useTheme, Palette } from "../theme"
+import { t } from "../lib/i18n"
 
-// Keep splash screen visible while we fetch resources
 SplashScreen.preventAutoHideAsync()
 
-const queryClient = new QueryClient()
+// iOS 26+ sheets have a Liquid Glass background of their own; earlier
+// systems need an opaque one.
+const HAS_GLASS = isLiquidGlassAvailable()
 
-function RootLayoutNav() {
+// Synchronous SQLite: make sure tables exist before any screen queries them.
+initDatabase()
+
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { staleTime: Infinity } },
+})
+
+const navTheme = (scheme) => {
+  const base = scheme === "dark" ? DarkTheme : DefaultTheme
+  const c = Palette[scheme]
+  return {
+    ...base,
+    colors: {
+      ...base.colors,
+      primary: c.accent,
+      background: c.background,
+      card: c.surface,
+      text: c.label,
+      border: c.separator,
+    },
+  }
+}
+
+function RootNavigator() {
   const { hasSeenOnboarding, isLoading } = useOnboarding()
-  const segments = useSegments()
-  const resetToToday = useAppStore((state) => state.resetToToday)
+  const resetToToday = useAppStore((s) => s.resetToToday)
   const appState = useRef(AppState.currentState)
+  const { scheme, colors } = useTheme()
 
+  // Jump back to today when returning to the app after it was backgrounded
   useEffect(() => {
-    initDatabase()
-  }, [])
-
-  // Reset to today when app comes from background
-  useEffect(() => {
-    const subscription = AppState.addEventListener("change", (nextAppState) => {
-      if (
-        appState.current.match(/inactive|background/) &&
-        nextAppState === "active"
-      ) {
+    const sub = AppState.addEventListener("change", (next) => {
+      if (appState.current.match(/inactive|background/) && next === "active") {
         resetToToday()
       }
-      appState.current = nextAppState
+      appState.current = next
     })
-    return () => subscription.remove()
+    return () => sub.remove()
   }, [resetToToday])
 
-  // Hide splash screen when loading is complete
-  const onLayoutRootView = useCallback(async () => {
-    if (!isLoading) {
-      await SplashScreen.hideAsync()
-    }
+  useEffect(() => {
+    if (!isLoading) SplashScreen.hideAsync()
   }, [isLoading])
 
-  // Keep splash visible while loading
-  if (isLoading) {
-    return null
-  }
-
-  // Determine current route
-  const inOnboarding = segments[0] === "onboarding"
-
-  // Redirect logic using declarative Redirect component
-  // If not seen onboarding and not on onboarding screen -> go to onboarding
-  if (!hasSeenOnboarding && !inOnboarding) {
-    return <Redirect href="/onboarding" />
-  }
-
-  // If seen onboarding but still on onboarding screen -> go to app
-  if (hasSeenOnboarding && inOnboarding) {
-    return <Redirect href="/(tabs)" />
-  }
+  if (isLoading) return null
 
   return (
-    <View style={{ flex: 1 }} onLayout={onLayoutRootView}>
-      <Slot />
-      <StatusBar style="light" />
-    </View>
+    <ThemeProvider value={navTheme(scheme)}>
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: colors.background },
+        }}
+      >
+        <Stack.Protected guard={!hasSeenOnboarding}>
+          <Stack.Screen name="onboarding" options={{ animation: "fade" }} />
+        </Stack.Protected>
+
+        <Stack.Protected guard={hasSeenOnboarding}>
+          <Stack.Screen name="(tabs)" options={{ animation: "fade" }} />
+          <Stack.Screen
+            name="medication"
+            options={{
+              presentation: "modal",
+              headerShown: true,
+              contentStyle: { backgroundColor: HAS_GLASS ? "transparent" : colors.surface },
+            }}
+          />
+          <Stack.Screen
+            name="privacy"
+            options={{
+              presentation: "formSheet",
+              sheetAllowedDetents: "fitToContents",
+              sheetGrabberVisible: true,
+              sheetCornerRadius: 32,
+              contentStyle: { backgroundColor: HAS_GLASS ? "transparent" : colors.surface },
+              title: t("privacy.title"),
+            }}
+          />
+          <Stack.Screen
+            name="about"
+            options={{
+              presentation: "formSheet",
+              sheetAllowedDetents: "fitToContents",
+              sheetGrabberVisible: true,
+              sheetCornerRadius: 32,
+              contentStyle: { backgroundColor: HAS_GLASS ? "transparent" : colors.surface },
+              title: t("settings.about"),
+            }}
+          />
+        </Stack.Protected>
+      </Stack>
+      <StatusBar style="auto" />
+    </ThemeProvider>
   )
 }
 
 export default function RootLayout() {
   return (
     <QueryClientProvider client={queryClient}>
-      <SafeAreaProvider>
-        <OnboardingProvider>
-          <RootLayoutNav />
-        </OnboardingProvider>
-      </SafeAreaProvider>
+      <OnboardingProvider>
+        <RootNavigator />
+      </OnboardingProvider>
     </QueryClientProvider>
   )
 }
-
-const styles = StyleSheet.create({
-  loading: {
-    flex: 1,
-    backgroundColor: Colors.background,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-})

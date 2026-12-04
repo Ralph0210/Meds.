@@ -21,7 +21,9 @@ A privacy-first medication tracking app for iOS. Your data never leaves your dev
 - Visual history with calendar view
 - Progress rings show daily completion
 - Haptic feedback for interactions
-- Dark mode optimized UI
+- Native iOS design: system tab bar, SwiftUI forms, Liquid Glass on iOS 26+
+- Light and dark mode
+- Requires iOS 16.4 or later
 
 ## 🛠️ Development
 

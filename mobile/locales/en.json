@@ -1,9 +1,4 @@
 {
-  "greeting": {
-    "morning": "Good Morning",
-    "afternoon": "Good Afternoon",
-    "evening": "Good Evening"
-  },
   "date": {
     "today": "Today",
     "tomorrow": "Tomorrow",
@@ -20,12 +15,18 @@
   },
   "home": {
     "loading": "Loading config...",
-    "emptyTitle": "All Clear",
-    "emptyDesc": "No medications scheduled for today."
+    "emptyTitle": "Nothing Scheduled",
+    "emptyDesc": "No doses are due on this day.",
+    "noMedsTitle": "No Medications",
+    "noMedsDesc": "Add a medication to start tracking your doses."
   },
   "manager": {
     "title": "Manager",
-    "unnamedMedication": "Unnamed Medication"
+    "unnamedMedication": "Unnamed Medication",
+    "footer": {
+      "one": "1 medication",
+      "other": "%{count} medications"
+    }
   },
   "button": {
     "addMedication": "Add Medication",
@@ -34,9 +35,9 @@
     "cancel": "Cancel",
     "delete": "Delete",
     "close": "Close",
-    "gotIt": "Got it"
+    "gotIt": "Got it",
+    "save": "Save"
   },
-
   "settings": {
     "title": "Settings",
     "feedback": "Send Feedback",
@@ -57,23 +58,24 @@
   },
   "about": {
     "appName": "Meds.",
-    "version": "Version 1.0.1",
     "desc": "A simple, private medication tracker.",
-    "madeWith": "Made with ❤️ for people who value their privacy."
+    "madeWith": "Made for people who value their privacy.",
+    "versionLine": "Version %{version}"
   },
   "history": {
-    "medications": "Medications",
-    "noActive": "No active medications.",
-    "medication": "Medication"
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "emptyTitle": "No History Yet",
+    "emptyDesc": "Your adherence will appear here once you add medications."
   },
   "onboarding": {
     "slide1Title": "Track your meds, your way",
     "slide1Body": "A simple tool to help you remember. No accounts, no tracking, no ads.",
     "slide1Button": "Get started",
     "slide2Title": "How it works",
-    "slide2Step1": "Add your medications in settings",
-    "slide2Step2": "Mark them as taken",
-    "slide2Step3": "That's it",
+    "slide2Step1": "Add your medications",
+    "slide2Step2": "Check them off when taken",
+    "slide2Step3": "Get gentle reminders",
     "slide2Button": "Continue",
     "slide3Title": "Your data stays yours",
     "slide3Body": "Everything is stored on your device. We can't see your data—it's yours alone.",
@@ -81,13 +83,13 @@
   },
   "form": {
     "name": "Name",
-    "namePlaceholder": "e.g. Metformin",
+    "namePlaceholder": "Medication name",
     "take": "Take",
     "frequency": "Frequency",
     "onceDay": "Once a day",
     "twiceDay": "Twice a day",
-    "threeDay": "3 times a day",
-    "customSchedule": "Custom Schedule",
+    "threeDay": "Three times a day",
+    "customSchedule": "Custom",
     "startDate": "Start Date",
     "cycleLength": "Cycle Length (Days)",
     "activeDays": "Active Days",
@@ -105,12 +107,35 @@
     "courseDurationPlaceholder": "e.g. 10",
     "intervalSchedule": "Every X Days",
     "cyclicSchedule": "On and off (Cyclic)",
-    "days": "Days"
+    "days": "Days",
+    "unit": "Unit",
+    "newTitle": "New Medication",
+    "editTitle": "Edit Medication",
+    "dose": "Dose",
+    "amount": "Amount",
+    "schedule": "Schedule",
+    "doseN": "Dose %{n}",
+    "timeOfDay": "Time of day",
+    "specificTime": "Specific time…",
+    "removeTime": "Remove time",
+    "at": "At",
+    "addTime": "Add Time",
+    "duration": "Duration",
+    "durationFooterOn": "The medication disappears from Today after the course ends.",
+    "durationFooterOff": "Turn on for a course with an end date, like antibiotics.",
+    "length": "Length",
+    "reminders": "Reminders",
+    "remindersFooter": "You'll get one notification per time, even if several medications are due.",
+    "remindMe": "Remind Me",
+    "appearance": "Appearance"
   },
   "unit": {
     "pill": "pill",
     "mg": "mg",
-    "ml": "ml"
+    "ml": "ml",
+    "pills": "pills",
+    "mgs": "mg",
+    "mls": "ml"
   },
   "alert": {
     "error": "Error",
@@ -140,5 +165,70 @@
     "beforeMeal": "Before Meal",
     "afterMeal": "After Meal",
     "time": "Time"
+  },
+  "tabs": {
+    "today": "Today",
+    "history": "History",
+    "medications": "Medications"
+  },
+  "summary": {
+    "scheduled": {
+      "one": "1 dose scheduled",
+      "other": "%{count} doses scheduled"
+    },
+    "futureHint": "You can check these off on the day.",
+    "allDone": "All done",
+    "allDoneDetail": {
+      "one": "You took your dose",
+      "other": "You took all %{count} doses"
+    },
+    "progress": "%{taken} of %{total} taken",
+    "next": "Next: %{slot}",
+    "missed": {
+      "one": "1 dose not taken",
+      "other": "%{count} doses not taken"
+    }
+  },
+  "course": {
+    "day": "Day %{day} of %{total}",
+    "quantity": "%{total} %{unit} course"
+  },
+  "schedule": {
+    "timesPerDay": {
+      "one": "Once a day",
+      "other": "%{count} times a day"
+    }
+  },
+  "color": {
+    "red": "Red",
+    "orange": "Orange",
+    "yellow": "Yellow",
+    "green": "Green",
+    "mint": "Mint",
+    "teal": "Teal",
+    "blue": "Blue",
+    "indigo": "Indigo",
+    "purple": "Purple",
+    "pink": "Pink",
+    "brown": "Brown",
+    "gray": "Gray"
+  },
+  "icon": {
+    "Pill": "Pill",
+    "Capsule": "Capsules",
+    "Tablet": "Tablet",
+    "Liquid": "Liquid",
+    "Drops": "Drops",
+    "Injection": "Injection",
+    "Inhaler": "Inhaler",
+    "Spray": "Nasal spray",
+    "Powder": "Powder",
+    "Cream": "Cream",
+    "Gel": "Gel",
+    "Foam": "Foam",
+    "Lotion": "Lotion",
+    "Topical": "Patch",
+    "Vial": "Vial",
+    "Vitamin": "Supplement"
   }
 }

@@ -6,12 +6,16 @@
     "version": "1.0.2",
     "orientation": "portrait",
     "icon": "./assets/icon-1024.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "splash": {
       "image": "./assets/splash.png",
       "resizeMode": "contain",
-      "backgroundColor": "#0b0c0e"
+      "backgroundColor": "#ffffff",
+      "dark": {
+        "image": "./assets/splash.png",
+        "backgroundColor": "#000000"
+      }
     },
     "ios": {
       "supportsTablet": true,
@@ -26,7 +30,6 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#0b0c0e"
       },
-      "edgeToEdgeEnabled": true,
       "package": "com.ralph0210.medtracker"
     },
     "web": {
@@ -42,7 +45,10 @@
           "icon": "./assets/icon-1024.png",
           "sounds": []
         }
-      ]
+      ],
+      "expo-localization",
+      "expo-splash-screen",
+      "expo-status-bar"
     ],
     "extra": {
       "router": {},

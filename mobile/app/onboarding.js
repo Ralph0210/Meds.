@@ -1,236 +1,193 @@
-import { useState, useRef } from "react"
+import { useRef, useState } from "react"
 import {
   View,
   Text,
-  StyleSheet,
-  Dimensions,
+  Image,
   FlatList,
-  Pressable,
+  StyleSheet,
+  useWindowDimensions,
 } from "react-native"
-import { SafeAreaView } from "react-native-safe-area-context"
 import { router } from "expo-router"
-import { Pill, Check, Shield } from "lucide-react-native"
-import { Colors, Spacing, Typography, Layout } from "../theme"
+import { useSafeAreaInsets } from "react-native-safe-area-context"
+import { LinearGradient } from "expo-linear-gradient"
+import { SymbolView } from "expo-symbols"
+import * as Haptics from "expo-haptics"
+import GlassButton from "../components/GlassButton"
 import { useOnboarding } from "../hooks/useOnboarding"
+import { useTheme, Spacing, Type } from "../theme"
 import { t } from "../lib/i18n"
 
-const { width } = Dimensions.get("window")
-
 const SLIDES = [
+  { id: "welcome", hero: "icon", title: "onboarding.slide1Title", body: "onboarding.slide1Body", button: "onboarding.slide1Button" },
   {
-    id: "1",
-    title: t("onboarding.slide1Title"),
-    body: t("onboarding.slide1Body"),
-    button: t("onboarding.slide1Button"),
-    Icon: Pill,
-  },
-  {
-    id: "2",
-    title: t("onboarding.slide2Title"),
-    body: null, // Custom content
-    button: t("onboarding.slide2Button"),
-    Icon: Check,
+    id: "how",
+    hero: "checklist",
+    title: "onboarding.slide2Title",
+    button: "onboarding.slide2Button",
     steps: [
-      t("onboarding.slide2Step1"),
-      t("onboarding.slide2Step2"),
-      t("onboarding.slide2Step3"),
+      { symbol: "plus.circle.fill", text: "onboarding.slide2Step1" },
+      { symbol: "checkmark.circle.fill", text: "onboarding.slide2Step2" },
+      { symbol: "bell.badge.fill", text: "onboarding.slide2Step3" },
     ],
   },
-  {
-    id: "3",
-    title: t("onboarding.slide3Title"),
-    body: t("onboarding.slide3Body"),
-    button: t("onboarding.slide3Button"),
-    Icon: Shield,
-  },
+  { id: "privacy", hero: "lock.shield.fill", title: "onboarding.slide3Title", body: "onboarding.slide3Body", button: "onboarding.slide3Button" },
 ]
 
-export default function OnboardingScreen() {
-  const [currentIndex, setCurrentIndex] = useState(0)
-  const currentIndexRef = useRef(0)
-  const flatListRef = useRef(null)
-  const { completeOnboarding } = useOnboarding()
-
-  const handleNext = async () => {
-    const idx = currentIndexRef.current
-
-    if (idx < SLIDES.length - 1) {
-      const nextIndex = idx + 1
-      flatListRef.current?.scrollToIndex({
-        index: nextIndex,
-        animated: true,
-      })
-      currentIndexRef.current = nextIndex
-      setCurrentIndex(nextIndex)
-    } else {
-      // Last slide - complete onboarding and navigate
-      await completeOnboarding()
-      router.replace("/(tabs)")
-    }
+function Hero({ hero, colors }) {
+  if (hero === "icon") {
+    return <Image source={require("../assets/icon-1024.png")} style={styles.appIcon} />
   }
-
-  const onMomentumScrollEnd = (event) => {
-    const slideIndex = Math.round(event.nativeEvent.contentOffset.x / width)
-    if (slideIndex >= 0 && slideIndex < SLIDES.length) {
-      currentIndexRef.current = slideIndex
-      setCurrentIndex(slideIndex)
-    }
-  }
-
-  const renderSlide = ({ item }) => (
-    <View style={styles.slide}>
-      {/* Icon Placeholder */}
-      <View style={styles.iconContainer}>
-        <item.Icon size={80} color={Colors.primary} strokeWidth={1.5} />
-      </View>
-
-      {/* Title */}
-      <Text style={styles.title}>{item.title}</Text>
-
-      {/* Body or Steps */}
-      {item.steps ? (
-        <View style={styles.stepsContainer}>
-          {item.steps.map((step, index) => (
-            <View key={index} style={styles.stepRow}>
-              <View style={styles.stepNumber}>
-                <Text style={styles.stepNumberText}>{index + 1}</Text>
-              </View>
-              <Text style={styles.stepText}>{step}</Text>
-            </View>
-          ))}
-        </View>
-      ) : (
-        <Text style={styles.body}>{item.body}</Text>
-      )}
+  return (
+    <View style={[styles.symbolHero, { backgroundColor: colors.accentSoft }]}>
+      <SymbolView name={hero} tintColor={colors.accent} size={64} type="hierarchical" />
     </View>
   )
+}
+
+export default function OnboardingScreen() {
+  const { width } = useWindowDimensions()
+  const insets = useSafeAreaInsets()
+  const { colors } = useTheme()
+  const { completeOnboarding } = useOnboarding()
+  const listRef = useRef(null)
+  const [index, setIndex] = useState(0)
+
+  const next = async () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
+    if (index < SLIDES.length - 1) {
+      listRef.current?.scrollToIndex({ index: index + 1, animated: true })
+      setIndex(index + 1)
+    } else {
+      await completeOnboarding()
+      router.replace("/")
+    }
+  }
 
   return (
-    <SafeAreaView style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
+      <LinearGradient
+        colors={[colors.accentSoft, "transparent"]}
+        style={StyleSheet.absoluteFill}
+        end={{ x: 0.5, y: 0.6 }}
+        pointerEvents="none"
+      />
       <FlatList
-        ref={flatListRef}
+        ref={listRef}
         data={SLIDES}
-        renderItem={renderSlide}
-        keyExtractor={(item) => item.id}
         horizontal
         pagingEnabled
+        bounces={false}
         showsHorizontalScrollIndicator={false}
-        onMomentumScrollEnd={onMomentumScrollEnd}
+        keyExtractor={(s) => s.id}
+        onMomentumScrollEnd={(e) =>
+          setIndex(Math.round(e.nativeEvent.contentOffset.x / width))
+        }
+        renderItem={({ item }) => (
+          <View style={[styles.slide, { width, paddingTop: insets.top + 40 }]}>
+            <Hero hero={item.hero} colors={colors} />
+            <Text style={[Type.largeTitle, styles.title, { color: colors.label }]}>
+              {t(item.title)}
+            </Text>
+            {item.steps ? (
+              <View style={styles.steps}>
+                {item.steps.map((step) => (
+                  <View key={step.text} style={styles.step}>
+                    <SymbolView name={step.symbol} tintColor={colors.accent} size={30} />
+                    <Text style={[Type.title3, { color: colors.label, flex: 1 }]}>
+                      {t(step.text)}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+            ) : (
+              <Text style={[Type.body, styles.body, { color: colors.secondaryLabel }]}>
+                {t(item.body)}
+              </Text>
+            )}
+          </View>
+        )}
       />
 
-      {/* Pagination Dots */}
-      <View style={styles.pagination}>
-        {SLIDES.map((_, index) => (
-          <View
-            key={index}
-            style={[styles.dot, index === currentIndex && styles.dotActive]}
-          />
-        ))}
+      <View style={[styles.footer, { paddingBottom: insets.bottom + Spacing.lg }]}>
+        <View style={styles.dots} accessibilityElementsHidden>
+          {SLIDES.map((s, i) => (
+            <View
+              key={s.id}
+              style={[
+                styles.dot,
+                { backgroundColor: i === index ? colors.accent : colors.fillStrong },
+                i === index && styles.dotActive,
+              ]}
+            />
+          ))}
+        </View>
+        <GlassButton label={t(SLIDES[index].button)} fullWidth onPress={next} />
       </View>
-
-      {/* Button */}
-      <View style={styles.buttonContainer}>
-        <Pressable
-          style={({ pressed }) => [styles.button, pressed && { opacity: 0.8 }]}
-          onPress={handleNext}
-        >
-          <Text style={styles.buttonText}>{SLIDES[currentIndex].button}</Text>
-        </Pressable>
-      </View>
-    </SafeAreaView>
+    </View>
   )
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.background,
   },
   slide: {
-    width,
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    paddingHorizontal: Spacing.xxl,
+    paddingHorizontal: Spacing.xxxl,
+    paddingBottom: 160,
   },
-  iconContainer: {
-    width: 160,
-    height: 160,
-    borderRadius: 80,
-    backgroundColor: Colors.surfaceHighlight,
+  appIcon: {
+    width: 128,
+    height: 128,
+    borderRadius: 29,
+    borderCurve: "continuous",
+  },
+  symbolHero: {
+    width: 128,
+    height: 128,
+    borderRadius: 64,
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: Spacing.xxxl,
   },
   title: {
-    ...Typography.header,
-    color: Colors.textPrimary,
     textAlign: "center",
-    marginBottom: Spacing.lg,
+    marginTop: Spacing.xxxl,
+    marginBottom: Spacing.md,
   },
   body: {
-    ...Typography.body,
-    color: Colors.textSecondary,
     textAlign: "center",
-    lineHeight: 24,
-    paddingHorizontal: Spacing.lg,
   },
-  stepsContainer: {
-    width: "100%",
+  steps: {
+    alignSelf: "stretch",
+    gap: Spacing.xl,
+    marginTop: Spacing.lg,
+  },
+  step: {
+    flexDirection: "row",
+    alignItems: "center",
     gap: Spacing.lg,
   },
-  stepRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: Spacing.md,
+  footer: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: 0,
+    paddingHorizontal: Spacing.xxl,
+    gap: Spacing.xl,
   },
-  stepNumber: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: Colors.primary,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  stepNumberText: {
-    ...Typography.body,
-    fontWeight: "700",
-    color: Colors.textOnPrimary,
-  },
-  stepText: {
-    ...Typography.body,
-    color: Colors.textPrimary,
-    flex: 1,
-  },
-  pagination: {
+  dots: {
     flexDirection: "row",
     justifyContent: "center",
-    gap: Spacing.sm,
-    marginBottom: Spacing.xl,
+    gap: 8,
   },
   dot: {
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: Colors.surfaceLight,
   },
   dotActive: {
-    backgroundColor: Colors.primary,
-    width: 24,
-  },
-  buttonContainer: {
-    paddingHorizontal: Spacing.xxl,
-    paddingBottom: Spacing.xxl,
-  },
-  button: {
-    backgroundColor: Colors.primary,
-    paddingVertical: Spacing.lg,
-    borderRadius: Layout.radius.lg,
-    alignItems: "center",
-  },
-  buttonText: {
-    ...Typography.body,
-    fontWeight: "600",
-    color: Colors.textOnPrimary,
+    width: 22,
   },
 })
