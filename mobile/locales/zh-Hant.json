@@ -56,7 +56,7 @@
     "noAnalytics": "無分析或追蹤",
     "noAnalyticsDesc": "我們不收集使用資料、當機報告或分析數據。",
     "yourData": "您的資料，由您掌控",
-    "yourDataDesc": "刪除 App 後，所有資料都會消失。沒有備份，沒有痕跡。",
+    "yourDataDesc": "刪除 App 後，資料也會一併消失。只有在您選擇時，才會備份成檔案。",
     "learnMore": "進一步了解您的隱私權"
   },
   "about": {

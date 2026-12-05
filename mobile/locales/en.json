@@ -56,7 +56,7 @@
     "noAnalytics": "No Analytics or Tracking",
     "noAnalyticsDesc": "We don't collect usage data, crash reports, or analytics.",
     "yourData": "Your Data, Your Control",
-    "yourDataDesc": "Delete the app and all your data is gone. No backups, no traces.",
+    "yourDataDesc": "Delete the app and your data goes with it. It's only backed up to a file when you choose.",
     "learnMore": "Learn more about your privacy"
   },
   "about": {
