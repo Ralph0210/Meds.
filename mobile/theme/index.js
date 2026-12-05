@@ -127,3 +127,9 @@ export function useControlSize(size) {
 
 /** At the accessibility text sizes, side-by-side layouts stack instead. */
 export const useStacked = () => useFontScale() >= 1.6
+
+/** Widest a page's content gets: on iPad and Mac it sits in a readable column. */
+export const MAX_CONTENT_WIDTH = 720
+export function useContentWidth() {
+  return Math.min(useWindowDimensions().width, MAX_CONTENT_WIDTH)
+}

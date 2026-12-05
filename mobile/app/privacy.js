@@ -3,8 +3,9 @@ import { useRouter } from "expo-router"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { SymbolView } from "expo-symbols"
 import GlassButton from "../components/GlassButton"
+import SheetBody from "../components/SheetBody"
 import { paletteTile } from "../theme/medColors"
-import { useTheme, Spacing, Type } from "../theme"
+import { useTheme, Spacing, Type, MaxScale } from "../theme"
 import { t } from "../lib/i18n"
 
 const POINTS = [
@@ -21,11 +22,11 @@ export default function PrivacySheet() {
   const badge = paletteTile("green", scheme)
 
   return (
-    <View style={[styles.container, { paddingBottom: insets.bottom + Spacing.lg }]}>
+    <SheetBody style={[styles.container, { paddingBottom: insets.bottom + Spacing.lg }]}>
       <View style={[styles.badge, { backgroundColor: badge.bg }]}>
         <SymbolView name="lock.shield.fill" tintColor={badge.fg} size={34} />
       </View>
-      <Text style={[Type.title1, styles.title, { color: colors.label }]}>
+      <Text maxFontSizeMultiplier={MaxScale.title} style={[Type.title1, styles.title, { color: colors.label }]}>
         {t("privacy.title")}
       </Text>
 
@@ -62,7 +63,7 @@ export default function PrivacySheet() {
       </Pressable>
 
       <GlassButton label={t("button.gotIt")} fullWidth onPress={() => router.back()} />
-    </View>
+    </SheetBody>
   )
 }
 

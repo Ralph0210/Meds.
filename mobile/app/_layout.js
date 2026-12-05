@@ -9,7 +9,7 @@ import { StatusBar } from "expo-status-bar"
 import { initDatabase } from "../lib/db"
 import { OnboardingProvider, useOnboarding } from "../hooks/useOnboarding"
 import { useAppStore } from "../store/useAppStore"
-import { useTheme, Palette } from "../theme"
+import { useTheme, useStacked, Palette } from "../theme"
 import { t } from "../lib/i18n"
 
 SplashScreen.preventAutoHideAsync()
@@ -46,6 +46,8 @@ function RootNavigator() {
   const resetToToday = useAppStore((s) => s.resetToToday)
   const appState = useRef(AppState.currentState)
   const { scheme, colors } = useTheme()
+  // Huge text can outgrow a fit-to-content sheet: open full height and scroll.
+  const sheetDetents = useStacked() ? [1.0] : "fitToContents"
 
   // Jump back to today when returning to the app after it was backgrounded
   useEffect(() => {
@@ -90,7 +92,7 @@ function RootNavigator() {
             name="privacy"
             options={{
               presentation: "formSheet",
-              sheetAllowedDetents: "fitToContents",
+              sheetAllowedDetents: sheetDetents,
               sheetGrabberVisible: true,
               sheetCornerRadius: 32,
               contentStyle: { backgroundColor: HAS_GLASS ? "transparent" : colors.surface },
@@ -101,7 +103,7 @@ function RootNavigator() {
             name="about"
             options={{
               presentation: "formSheet",
-              sheetAllowedDetents: "fitToContents",
+              sheetAllowedDetents: sheetDetents,
               sheetGrabberVisible: true,
               sheetCornerRadius: 32,
               contentStyle: { backgroundColor: HAS_GLASS ? "transparent" : colors.surface },

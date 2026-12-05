@@ -1,9 +1,17 @@
 import { forwardRef, useRef, useState } from "react"
-import { ScrollView, Text, View, StyleSheet } from "react-native"
+import { ScrollView, Text, View, StyleSheet, useWindowDimensions } from "react-native"
 import { Stack } from "expo-router"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { isLiquidGlassAvailable } from "expo-glass-effect"
-import { useTheme, useFontScale, Spacing, Type, MaxScale } from "../theme"
+import {
+  useTheme,
+  useFontScale,
+  useContentWidth,
+  MAX_CONTENT_WIDTH,
+  Spacing,
+  Type,
+  MaxScale,
+} from "../theme"
 
 // Height of the navigation bar's button row. Bar buttons are centered in it.
 export const BAR_HEIGHT = 44
@@ -41,6 +49,11 @@ const TabPage = forwardRef(function TabPage(
   const { colors, isDark } = useTheme()
   // The title grows a little with the text size; its row grows with it.
   const titleHeight = TITLE_LINE * Math.min(useFontScale(), MaxScale.title)
+  const contentWidth = useContentWidth()
+  // On iPad and Mac the tabs sit in the top bar, so the large title can't
+  // share that row: it starts just below it instead.
+  const wide = useWindowDimensions().width > MAX_CONTENT_WIDTH
+  const titleTop = wide ? BAR_HEIGHT + Spacing.sm : TITLE_TOP
   const [collapsed, setCollapsed] = useState(false)
   // Content height onNearTop last fired at, so it fires once per batch.
   const firedAt = useRef(0)
@@ -93,8 +106,11 @@ const TabPage = forwardRef(function TabPage(
         style={{ backgroundColor: colors.background }}
         contentContainerStyle={[
           {
-            paddingTop: insets.top + TITLE_TOP,
+            paddingTop: insets.top + titleTop,
             paddingBottom: insets.bottom + 100,
+            // A readable column on wide screens; the full width on phones.
+            width: contentWidth,
+            alignSelf: "center",
           },
           contentContainerStyle,
         ]}
@@ -102,7 +118,7 @@ const TabPage = forwardRef(function TabPage(
         <View
           style={[
             styles.titleRow,
-            { height: titleHeight, paddingRight: trailingSpace },
+            { height: titleHeight, paddingRight: wide ? 0 : trailingSpace },
           ]}
         >
           <Text

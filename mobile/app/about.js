@@ -3,7 +3,8 @@ import { useRouter } from "expo-router"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import Constants from "expo-constants"
 import GlassButton from "../components/GlassButton"
-import { useTheme, Spacing, Type } from "../theme"
+import SheetBody from "../components/SheetBody"
+import { useTheme, Spacing, Type, MaxScale } from "../theme"
 import { t } from "../lib/i18n"
 
 export default function AboutSheet() {
@@ -12,9 +13,9 @@ export default function AboutSheet() {
   const { colors } = useTheme()
 
   return (
-    <View style={[styles.container, { paddingBottom: insets.bottom + Spacing.lg }]}>
+    <SheetBody style={[styles.container, { paddingBottom: insets.bottom + Spacing.lg }]}>
       <Image source={require("../assets/icon-1024.png")} style={styles.icon} />
-      <Text style={[Type.title1, styles.center, { color: colors.label }]}>
+      <Text maxFontSizeMultiplier={MaxScale.title} style={[Type.title1, styles.center, { color: colors.label }]}>
         {t("about.appName")}
       </Text>
       <Text style={[Type.subheadline, styles.center, { color: colors.secondaryLabel }]}>
@@ -33,7 +34,7 @@ export default function AboutSheet() {
         onPress={() => router.back()}
         style={{ marginTop: Spacing.xxl }}
       />
-    </View>
+    </SheetBody>
   )
 }
 

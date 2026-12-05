@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react"
-import { View, Text, StyleSheet, useWindowDimensions } from "react-native"
+import { View, Text, StyleSheet } from "react-native"
 import { useRouter } from "expo-router"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import CalendarGrid from "../../../components/CalendarGrid"
@@ -18,7 +18,7 @@ import {
   toDateKey,
 } from "../../../lib/schedule"
 import { monthTitle } from "../../../lib/format"
-import { useTheme, Spacing, Radius, Type, MaxScale } from "../../../theme"
+import { useTheme, Spacing, Radius, Type, MaxScale, useContentWidth } from "../../../theme"
 import { t } from "../../../lib/i18n"
 
 const CARD_MARGIN = Spacing.lg
@@ -41,7 +41,7 @@ const FIRST_CARD_INDEX = 2
 export default function HistoryScreen() {
   const router = useRouter()
   const { colors } = useTheme()
-  const { width } = useWindowDimensions()
+  const width = useContentWidth()
   const insets = useSafeAreaInsets()
   const setSelectedDate = useAppStore((s) => s.setSelectedDate)
   const [shown, setShown] = useState(FIRST_MONTHS)

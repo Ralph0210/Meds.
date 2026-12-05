@@ -15,6 +15,10 @@ jest.mock("../lib/i18n", () => {
   return { t, getCurrentLocale: () => "en" }
 })
 
+jest.mock("expo-localization", () => ({
+  getCalendars: () => [{ uses24hourClock: false }],
+}))
+
 const seg = (...states) => states.map((state) => ({ state }))
 
 describe("day labels for VoiceOver", () => {

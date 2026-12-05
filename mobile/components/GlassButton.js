@@ -9,6 +9,7 @@ import {
   font,
   padding,
   labelStyle,
+  foregroundStyle,
 } from "@expo/ui/swift-ui/modifiers"
 import { isLiquidGlassAvailable } from "expo-glass-effect"
 import { useTheme, Radius, Type } from "../theme"
@@ -89,6 +90,8 @@ export default function GlassButton({
           modifiers={[
             font({ textStyle: "headline", weight: "semibold" }),
             padding({ vertical: 4 }),
+            // SwiftUI draws white on the tint; dark mode's light orchid needs ink.
+            ...(prominent && !color ? [foregroundStyle(colors.onAccent)] : []),
             ...(fullWidth ? [frame({ maxWidth: 10000 })] : []),
             ...(systemImage ? [] : [labelStyle("titleOnly")]),
           ]}

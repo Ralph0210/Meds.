@@ -5,11 +5,10 @@ import {
   Pressable,
   FlatList,
   StyleSheet,
-  useWindowDimensions,
 } from "react-native"
 import * as Haptics from "expo-haptics"
 import ProgressRing from "./ProgressRing"
-import { useTheme, Type, MaxScale } from "../theme"
+import { useTheme, useContentWidth, Type, MaxScale } from "../theme"
 import {
   addDays,
   daysBetween,
@@ -90,7 +89,7 @@ const DayCell = memo(function DayCell({
  * Paged week view. Each day shows a completion ring; tapping selects it.
  */
 export default function WeekStrip({ meds, selectedDate, onSelectDate }) {
-  const { width } = useWindowDimensions()
+  const width = useContentWidth()
   const listRef = useRef(null)
   const initials = useMemo(() => weekdayInitials(), [])
   const today = startOfDay(new Date())

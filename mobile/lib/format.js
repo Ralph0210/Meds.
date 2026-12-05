@@ -1,3 +1,4 @@
+import { getCalendars } from "expo-localization"
 import { t, getCurrentLocale } from "./i18n"
 import {
   isPresetSlot,
@@ -20,11 +21,19 @@ const PRESET_LABEL_KEYS = {
   Time: "time.time",
 }
 
-/** Localised clock time, e.g. "9:30 AM" / "上午9:30". */
+/** The phone's 12/24-hour setting; undefined lets the locale decide. */
+function hour12() {
+  const uses24 = getCalendars()[0]?.uses24hourClock
+  return uses24 == null ? undefined : !uses24
+}
+
+/** Localised clock time that follows the phone's 12/24-hour setting,
+ * e.g. "9:30 AM" / "上午9:30" / "21:30". */
 export function formatMinutes(minutes) {
   return minutesToDate(minutes).toLocaleTimeString(dateLocale(), {
     hour: "numeric",
     minute: "2-digit",
+    hour12: hour12(),
   })
 }
 
