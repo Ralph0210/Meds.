@@ -125,6 +125,28 @@ export function longDate(date) {
   })
 }
 
+/**
+ * What VoiceOver says for a day in the week strip or calendar: the date and
+ * how its doses went, e.g. "Today, Friday, December 5, 2 of 6 taken, 1 skipped".
+ * `segments` are getDaySegments' results.
+ */
+export function dayAccessibilityLabel(date, segments = []) {
+  const diff = daysBetween(new Date(), date)
+  const parts = [diff === 0 ? `${t("date.today")}, ${longDate(date)}` : longDate(date)]
+  const total = segments.length
+  if (total > 0) {
+    if (diff > 0) {
+      parts.push(t("summary.scheduled", { count: total }))
+    } else {
+      const count = (state) => segments.filter((s) => s.state === state).length
+      parts.push(t("summary.progress", { taken: count("taken"), total }))
+      const skipped = count("skipped")
+      if (skipped) parts.push(t("dose.skippedCount", { count: skipped }))
+    }
+  }
+  return parts.join(", ")
+}
+
 export function monthTitle(date) {
   return date.toLocaleDateString(dateLocale(), {
     month: "long",

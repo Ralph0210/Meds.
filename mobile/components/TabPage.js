@@ -3,7 +3,7 @@ import { ScrollView, Text, View, StyleSheet } from "react-native"
 import { Stack } from "expo-router"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { isLiquidGlassAvailable } from "expo-glass-effect"
-import { useTheme, Spacing, Type } from "../theme"
+import { useTheme, useFontScale, Spacing, Type, MaxScale } from "../theme"
 
 // Height of the navigation bar's button row. Bar buttons are centered in it.
 export const BAR_HEIGHT = 44
@@ -39,6 +39,8 @@ const TabPage = forwardRef(function TabPage(
 ) {
   const insets = useSafeAreaInsets()
   const { colors, isDark } = useTheme()
+  // The title grows a little with the text size; its row grows with it.
+  const titleHeight = TITLE_LINE * Math.min(useFontScale(), MaxScale.title)
   const [collapsed, setCollapsed] = useState(false)
   // Content height onNearTop last fired at, so it fires once per batch.
   const firedAt = useRef(0)
@@ -97,12 +99,20 @@ const TabPage = forwardRef(function TabPage(
           contentContainerStyle,
         ]}
       >
-        <View style={[styles.titleRow, { paddingRight: trailingSpace }]}>
+        <View
+          style={[
+            styles.titleRow,
+            { height: titleHeight, paddingRight: trailingSpace },
+          ]}
+        >
           <Text
             accessibilityRole="header"
             numberOfLines={1}
             adjustsFontSizeToFit
             minimumFontScale={0.7}
+            // Shares its row with the toolbar buttons, so it grows only so
+            // far; the subtitle and content below grow all the way.
+            maxFontSizeMultiplier={MaxScale.title}
             style={[Type.largeTitle, { color: colors.label }]}
           >
             {title}
@@ -123,7 +133,6 @@ export default TabPage
 
 const styles = StyleSheet.create({
   titleRow: {
-    height: TITLE_LINE,
     justifyContent: "center",
     paddingLeft: Spacing.lg + 2,
     marginBottom: Spacing.xs,

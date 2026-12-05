@@ -43,7 +43,9 @@
     "title": "設定",
     "feedback": "提供回饋",
     "privacy": "隱私權",
-    "about": "關於"
+    "about": "關於",
+    "language": "語言",
+    "languageName": "繁體中文"
   },
   "privacy": {
     "title": "您的隱私權",
@@ -242,7 +244,8 @@
   "dose": {
     "skip": "略過",
     "undoSkip": "復原",
-    "skipped": "已略過"
+    "skipped": "已略過",
+    "skippedCount": "%{count} 個已略過"
   },
   "backup": {
     "title": "資料與備份",

@@ -43,7 +43,9 @@
     "title": "Settings",
     "feedback": "Send Feedback",
     "privacy": "Privacy",
-    "about": "About"
+    "about": "About",
+    "language": "Language",
+    "languageName": "English"
   },
   "privacy": {
     "title": "Your Privacy",
@@ -243,7 +245,8 @@
   "dose": {
     "skip": "Skip",
     "undoSkip": "Undo",
-    "skipped": "Skipped"
+    "skipped": "Skipped",
+    "skippedCount": "%{count} skipped"
   },
   "backup": {
     "title": "Your Data & Backup",

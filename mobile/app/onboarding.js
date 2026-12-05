@@ -5,6 +5,7 @@ import {
   Image,
   FlatList,
   Pressable,
+  ScrollView,
   StyleSheet,
   useWindowDimensions,
 } from "react-native"
@@ -15,7 +16,7 @@ import { SymbolView } from "expo-symbols"
 import * as Haptics from "expo-haptics"
 import GlassButton from "../components/GlassButton"
 import { useOnboarding } from "../hooks/useOnboarding"
-import { useTheme, Spacing, Type } from "../theme"
+import { useTheme, useControlSize, Spacing, Type, MaxScale } from "../theme"
 import { t } from "../lib/i18n"
 
 const SLIDES = [
@@ -52,6 +53,10 @@ export default function OnboardingScreen() {
   const { completeOnboarding } = useOnboarding()
   const listRef = useRef(null)
   const [index, setIndex] = useState(0)
+  // Slides scroll when large text makes them taller than the space above
+  // the footer, so nothing hides behind the button.
+  const [footerHeight, setFooterHeight] = useState(160)
+  const stepSymbolSize = useControlSize(30)
 
   const next = async () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
@@ -84,16 +89,33 @@ export default function OnboardingScreen() {
           setIndex(Math.round(e.nativeEvent.contentOffset.x / width))
         }
         renderItem={({ item }) => (
-          <View style={[styles.slide, { width, paddingTop: insets.top + 40 }]}>
+          <ScrollView
+            style={{ width }}
+            contentContainerStyle={[
+              styles.slide,
+              {
+                paddingTop: insets.top + 40,
+                paddingBottom: footerHeight + Spacing.lg,
+              },
+            ]}
+            showsVerticalScrollIndicator={false}
+          >
             <Hero hero={item.hero} colors={colors} />
-            <Text style={[Type.largeTitle, styles.title, { color: colors.label }]}>
+            <Text
+              style={[Type.largeTitle, styles.title, { color: colors.label }]}
+              maxFontSizeMultiplier={MaxScale.title}
+            >
               {t(item.title)}
             </Text>
             {item.steps ? (
               <View style={styles.steps}>
                 {item.steps.map((step) => (
                   <View key={step.text} style={styles.step}>
-                    <SymbolView name={step.symbol} tintColor={colors.accent} size={30} />
+                    <SymbolView
+                      name={step.symbol}
+                      tintColor={colors.accent}
+                      size={stepSymbolSize}
+                    />
                     <Text style={[Type.title3, { color: colors.label, flex: 1 }]}>
                       {t(step.text)}
                     </Text>
@@ -105,11 +127,20 @@ export default function OnboardingScreen() {
                 {t(item.body)}
               </Text>
             )}
-          </View>
+          </ScrollView>
         )}
       />
 
-      <View style={[styles.footer, { paddingBottom: insets.bottom + Spacing.lg }]}>
+      <View
+        style={[
+          styles.footer,
+          {
+            paddingBottom: insets.bottom + Spacing.lg,
+            backgroundColor: colors.background,
+          },
+        ]}
+        onLayout={(e) => setFooterHeight(e.nativeEvent.layout.height)}
+      >
         <View style={styles.dots} accessibilityElementsHidden>
           {SLIDES.map((s, i) => (
             <View
@@ -144,11 +175,10 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   slide: {
-    flex: 1,
+    flexGrow: 1,
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: Spacing.xxxl,
-    paddingBottom: 160,
   },
   appIcon: {
     width: 128,
@@ -186,6 +216,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
+    paddingTop: Spacing.md,
     paddingHorizontal: Spacing.xxl,
     gap: Spacing.xl,
   },

@@ -1,4 +1,4 @@
-import { useColorScheme } from "react-native"
+import { useColorScheme, useWindowDimensions } from "react-native"
 
 /**
  * Meds. identity: lavender pill on oat paper. A warm cream ground, plum ink
@@ -100,3 +100,30 @@ export const Type = {
   caption: { fontSize: 12, lineHeight: 16, fontWeight: "500" },
   rounded: { fontFamily: ROUNDED },
 }
+
+/**
+ * How far text may grow with the phone's text size (maxFontSizeMultiplier).
+ * Text inside a fixed shape, like a day's ring or the title row the toolbar
+ * buttons share, stops early so it never spills out. Everything else grows
+ * all the way.
+ */
+export const MaxScale = {
+  title: 1.5,
+  inShape: 1.2,
+}
+
+/** Text size setting as a multiple of the default (1 at "Large"). */
+export const useFontScale = () => useWindowDimensions().fontScale
+
+/** A symbol size that grows with the text beside it, up to twice as big. */
+export function useSymbolSize(size) {
+  return Math.round(size * Math.min(useFontScale(), 2))
+}
+
+/** A control's size, grown with the text size up to 1.5 times. */
+export function useControlSize(size) {
+  return Math.round(size * Math.min(useFontScale(), 1.5))
+}
+
+/** At the accessibility text sizes, side-by-side layouts stack instead. */
+export const useStacked = () => useFontScale() >= 1.6

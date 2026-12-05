@@ -7,7 +7,7 @@ import EmptyState from "../../../components/EmptyState"
 import { ListSection, ListRow, SettingsIcon } from "../../../components/List"
 import { useMedications } from "../../../lib/queries"
 import { medSummary } from "../../../lib/format"
-import { useTheme, Type } from "../../../theme"
+import { useTheme, useControlSize, Type } from "../../../theme"
 import { t } from "../../../lib/i18n"
 
 const FEEDBACK_URL =
@@ -16,6 +16,7 @@ const FEEDBACK_URL =
 export default function MedicationsScreen() {
   const router = useRouter()
   const { colors } = useTheme()
+  const iconSize = useControlSize(40)
   const { data: meds = [], isLoading } = useMedications()
 
   const add = () => router.push("/medication")
@@ -52,7 +53,9 @@ export default function MedicationsScreen() {
               <ListRow
                 key={med.id}
                 minHeight={64}
-                leading={<MedIcon icon={med.icon} color={med.color} />}
+                leading={
+                  <MedIcon icon={med.icon} color={med.color} size={iconSize} />
+                }
                 title={med.name || t("manager.unnamedMedication")}
                 subtitle={medSummary(med)}
                 chevron
@@ -68,6 +71,19 @@ export default function MedicationsScreen() {
             title={t("backup.settingsRow")}
             chevron
             onPress={() => router.push("/backup")}
+          />
+          <ListRow
+            leading={<SettingsIcon symbol="globe" tone="blue" />}
+            title={t("settings.language")}
+            trailing={
+              <Text style={[Type.body, { color: colors.secondaryLabel }]}>
+                {t("settings.languageName")}
+              </Text>
+            }
+            accessibilityLabel={`${t("settings.language")}, ${t("settings.languageName")}`}
+            external
+            // iOS keeps each app's language in Settings › Meds.
+            onPress={() => Linking.openSettings()}
           />
           <ListRow
             leading={<SettingsIcon symbol="lock.shield.fill" tone="green" />}

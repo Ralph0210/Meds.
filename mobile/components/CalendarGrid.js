@@ -1,9 +1,9 @@
 import { memo } from "react"
 import { View, Text, Pressable, StyleSheet } from "react-native"
 import ProgressRing from "./ProgressRing"
-import { useTheme, Type } from "../theme"
+import { useTheme, Type, MaxScale } from "../theme"
 import { isSameDay, startOfDay } from "../lib/schedule"
-import { weekdayInitials, longDate } from "../lib/format"
+import { weekdayInitials, dayAccessibilityLabel } from "../lib/format"
 
 const RING = 38
 
@@ -19,7 +19,7 @@ const DayCell = memo(function DayCell({ day, segments, size, onPress }) {
       onPress={() => onPress(day)}
       style={[styles.cell, { width: size, height: size + 6 }]}
       accessibilityRole="button"
-      accessibilityLabel={longDate(day)}
+      accessibilityLabel={dayAccessibilityLabel(day, segments)}
     >
       {({ pressed }) => (
         <View style={[styles.ringWrap, pressed && { opacity: 0.5 }]}>
@@ -44,6 +44,7 @@ const DayCell = memo(function DayCell({ day, segments, size, onPress }) {
                 },
                 isToday && { fontWeight: "700" },
               ]}
+              maxFontSizeMultiplier={MaxScale.inShape}
             >
               {day.getDate()}
             </Text>
@@ -79,6 +80,7 @@ export default function CalendarGrid({
           <Text
             key={i}
             style={[styles.weekday, { width: size, color: colors.secondaryLabel }]}
+            maxFontSizeMultiplier={MaxScale.inShape}
           >
             {w}
           </Text>

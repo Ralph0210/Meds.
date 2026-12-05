@@ -1,7 +1,15 @@
 import { View, Text, StyleSheet } from "react-native"
 import { SymbolView } from "expo-symbols"
 import ProgressRing from "./ProgressRing"
-import { useTheme, Spacing, Radius, Type } from "../theme"
+import {
+  useTheme,
+  useStacked,
+  useSymbolSize,
+  Spacing,
+  Radius,
+  Type,
+  MaxScale,
+} from "../theme"
 import { slotLabel } from "../lib/format"
 import { t } from "../lib/i18n"
 
@@ -12,6 +20,9 @@ import { t } from "../lib/i18n"
  */
 export default function DaySummary({ segments, nextSlot, isToday, isFuture }) {
   const { colors } = useTheme()
+  // At the largest text sizes the ring sits above the words, not beside them.
+  const stacked = useStacked()
+  const detailSize = useSymbolSize(14)
   const count = (state) => segments.filter((s) => s.state === state).length
   const total = segments.length
   const taken = count("taken")
@@ -47,7 +58,11 @@ export default function DaySummary({ segments, nextSlot, isToday, isFuture }) {
 
   return (
     <View
-      style={[styles.card, { backgroundColor: colors.surface }]}
+      style={[
+        styles.card,
+        stacked && styles.cardStacked,
+        { backgroundColor: colors.surface },
+      ]}
       accessible
       accessibilityLabel={`${title}. ${detail}`}
     >
@@ -62,7 +77,10 @@ export default function DaySummary({ segments, nextSlot, isToday, isFuture }) {
               weight="bold"
             />
           ) : (
-            <Text style={[styles.ringText, { color: colors.label }]}>
+            <Text
+              style={[styles.ringText, { color: colors.label }]}
+              maxFontSizeMultiplier={MaxScale.inShape}
+            >
               {isFuture ? total : taken}
             </Text>
           )}
@@ -74,12 +92,11 @@ export default function DaySummary({ segments, nextSlot, isToday, isFuture }) {
           <SymbolView
             name={detailSymbol}
             tintColor={detailColor}
-            size={14}
+            size={detailSize}
             weight="semibold"
           />
           <Text
             style={[Type.subheadline, { color: detailColor, flexShrink: 1 }]}
-            numberOfLines={2}
           >
             {detail}
           </Text>
@@ -99,6 +116,11 @@ const styles = StyleSheet.create({
     padding: Spacing.lg,
     borderRadius: Radius.card,
     borderCurve: "continuous",
+  },
+  cardStacked: {
+    flexDirection: "column",
+    alignItems: "flex-start",
+    gap: Spacing.md,
   },
   ring: {
     width: 64,

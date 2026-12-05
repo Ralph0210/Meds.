@@ -9,7 +9,7 @@ import {
 } from "react-native"
 import * as Haptics from "expo-haptics"
 import ProgressRing from "./ProgressRing"
-import { useTheme, Type } from "../theme"
+import { useTheme, Type, MaxScale } from "../theme"
 import {
   addDays,
   daysBetween,
@@ -18,7 +18,7 @@ import {
   startOfDay,
   toDateKey,
 } from "../lib/schedule"
-import { weekdayInitials, longDate } from "../lib/format"
+import { weekdayInitials, dayAccessibilityLabel } from "../lib/format"
 import { useRecords } from "../lib/queries"
 
 const WEEKS_BACK = 26
@@ -51,13 +51,14 @@ const DayCell = memo(function DayCell({
       style={styles.day}
       accessibilityRole="button"
       accessibilityState={{ selected }}
-      accessibilityLabel={longDate(date)}
+      accessibilityLabel={dayAccessibilityLabel(date, segments)}
     >
       <Text
         style={[
           styles.initial,
           { color: isToday ? colors.accent : colors.secondaryLabel },
         ]}
+        maxFontSizeMultiplier={MaxScale.inShape}
       >
         {initial}
       </Text>
@@ -75,6 +76,7 @@ const DayCell = memo(function DayCell({
               { color: numberColor },
               (selected || isToday) && { fontWeight: "700" },
             ]}
+            maxFontSizeMultiplier={MaxScale.inShape}
           >
             {date.getDate()}
           </Text>

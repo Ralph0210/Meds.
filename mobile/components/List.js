@@ -1,7 +1,14 @@
 import { Children, Fragment, isValidElement } from "react"
 import { View, Text, Pressable, StyleSheet } from "react-native"
 import { SymbolView } from "expo-symbols"
-import { useTheme, Spacing, Radius, Type } from "../theme"
+import {
+  useTheme,
+  useStacked,
+  useControlSize,
+  Spacing,
+  Radius,
+  Type,
+} from "../theme"
 import { paletteTile } from "../theme/medColors"
 
 /**
@@ -59,7 +66,11 @@ export function ListSection({
   )
 }
 
-/** A tappable list row: leading view, title/subtitle, trailing view/chevron. */
+/**
+ * A tappable list row: leading view, title/subtitle, trailing view/chevron.
+ * At the largest text sizes the leading view sits above the words, text
+ * wraps instead of cutting off, and the trailing view moves under the title.
+ */
 export function ListRow({
   leading,
   title,
@@ -73,6 +84,8 @@ export function ListRow({
   accessibilityLabel,
 }) {
   const { colors } = useTheme()
+  const stacked = useStacked()
+  const lines = stacked ? 0 : 1
   const content = (pressed) => (
     <View
       style={[
@@ -81,27 +94,29 @@ export function ListRow({
         pressed && { backgroundColor: colors.fill },
       ]}
     >
-      {leading}
-      <View style={styles.rowText}>
+      {stacked ? null : leading}
+      <View style={[styles.rowText, stacked && styles.rowTextStacked]}>
+        {stacked ? leading : null}
         <Text
           style={[
             Type.body,
             { color: destructive ? colors.danger : colors.label },
           ]}
-          numberOfLines={1}
+          numberOfLines={lines}
         >
           {title}
         </Text>
         {subtitle ? (
           <Text
             style={[Type.subheadline, { color: colors.secondaryLabel }]}
-            numberOfLines={1}
+            numberOfLines={lines}
           >
             {subtitle}
           </Text>
         ) : null}
+        {stacked ? trailing : null}
       </View>
-      {trailing}
+      {stacked ? null : trailing}
       {chevron || external ? (
         <SymbolView
           name={external ? "arrow.up.right" : "chevron.right"}
@@ -129,9 +144,20 @@ export function ListRow({
 export function SettingsIcon({ symbol, tone = "gray" }) {
   const { scheme } = useTheme()
   const { fg, bg } = paletteTile(tone, scheme)
+  const size = useControlSize(30)
   return (
-    <View style={[styles.settingsIcon, { backgroundColor: bg }]}>
-      <SymbolView name={symbol} tintColor={fg} size={17} weight="semibold" />
+    <View
+      style={[
+        styles.settingsIcon,
+        { width: size, height: size, borderRadius: size * 0.27, backgroundColor: bg },
+      ]}
+    >
+      <SymbolView
+        name={symbol}
+        tintColor={fg}
+        size={Math.round(size * 0.57)}
+        weight="semibold"
+      />
     </View>
   )
 }
@@ -175,6 +201,9 @@ const styles = StyleSheet.create({
   rowText: {
     flex: 1,
     gap: 1,
+  },
+  rowTextStacked: {
+    gap: Spacing.xs,
   },
   settingsIcon: {
     width: 30,

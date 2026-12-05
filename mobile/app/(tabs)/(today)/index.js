@@ -28,12 +28,13 @@ import {
   slotLabel,
   slotSymbol,
 } from "../../../lib/format"
-import { useTheme, Spacing, Type } from "../../../theme"
+import { useTheme, useSymbolSize, Spacing, Type } from "../../../theme"
 import { t } from "../../../lib/i18n"
 
 export default function TodayScreen() {
   const router = useRouter()
   const { colors } = useTheme()
+  const slotSymbolSize = useSymbolSize(18)
   const selectedDate = useAppStore((s) => s.selectedDate)
   const setSelectedDate = useAppStore((s) => s.setSelectedDate)
   const resetToToday = useAppStore((s) => s.resetToToday)
@@ -139,7 +140,7 @@ export default function TodayScreen() {
                     <SymbolView
                       name={slotSymbol(group.slot, group.minutes)}
                       tintColor={colors.accent}
-                      size={18}
+                      size={slotSymbolSize}
                       type="monochrome"
                     />
                     <Text

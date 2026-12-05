@@ -23,6 +23,8 @@ export default function CheckButton({
   size = 30,
   disabled = false,
   accessibilityLabel,
+  accessibilityActions,
+  onAccessibilityAction,
   skipped = false,
 }) {
   const { colors } = useTheme()
@@ -79,6 +81,8 @@ export default function CheckButton({
       accessibilityRole="checkbox"
       accessibilityState={{ checked, disabled }}
       accessibilityLabel={accessibilityLabel}
+      accessibilityActions={accessibilityActions}
+      onAccessibilityAction={onAccessibilityAction}
     >
       <Animated.View
         style={[

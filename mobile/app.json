@@ -44,7 +44,12 @@
             }
           }
         ],
-        "LSSupportsOpeningDocumentsInPlace": false
+        "LSSupportsOpeningDocumentsInPlace": false,
+        "CFBundleLocalizations": [
+          "en",
+          "zh-Hant"
+        ],
+        "CFBundleDevelopmentRegion": "en"
       }
     },
     "android": {

@@ -18,7 +18,7 @@ import {
   toDateKey,
 } from "../../../lib/schedule"
 import { monthTitle } from "../../../lib/format"
-import { useTheme, Spacing, Radius, Type } from "../../../theme"
+import { useTheme, Spacing, Radius, Type, MaxScale } from "../../../theme"
 import { t } from "../../../lib/i18n"
 
 const CARD_MARGIN = Spacing.lg
@@ -134,6 +134,7 @@ export default function HistoryScreen() {
             <Text
               accessibilityRole="header"
               style={[Type.title3, styles.monthTitle, { color: colors.label }]}
+              maxFontSizeMultiplier={MaxScale.title}
             >
               {monthTitle(month)}
             </Text>
