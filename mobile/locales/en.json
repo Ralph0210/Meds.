@@ -63,10 +63,10 @@
     "versionLine": "Version %{version}"
   },
   "history": {
-    "previousMonth": "Previous month",
-    "nextMonth": "Next month",
     "emptyTitle": "No History Yet",
-    "emptyDesc": "Your adherence will appear here once you add medications."
+    "emptyDesc": "Your adherence will appear here once you add medications.",
+    "since": "Since %{month}",
+    "hint": "Tap a day to see its doses"
   },
   "onboarding": {
     "slide1Title": "Track your meds, your way",
@@ -222,6 +222,20 @@
     "Lotion": "Lotion",
     "Topical": "Patch",
     "Vial": "Vial",
-    "Vitamin": "Supplement"
+    "Vitamin": "Supplement",
+    "Heart": "Heart",
+    "Mind": "Mind",
+    "Sleep": "Sleep",
+    "Lungs": "Breathing",
+    "Allergy": "Allergy",
+    "Fever": "Fever",
+    "Eye": "Eyes",
+    "Ear": "Ears",
+    "Cold": "Cold & flu",
+    "Sun": "Vitamin D",
+    "Herbal": "Herbal",
+    "FirstAid": "First aid",
+    "Child": "Child",
+    "Pet": "Pet"
   }
 }

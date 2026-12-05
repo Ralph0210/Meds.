@@ -8,6 +8,7 @@ import {
   deleteMedicationCore,
   getRecordCore,
   getRecordsCore,
+  getFirstRecordDateCore,
   updateRecordCore,
   seedDefaultsCore,
   resetDatabaseCore,
@@ -42,6 +43,8 @@ export const getRecord = (date) => getRecordCore(db, date)
 
 export const getRecords = (startDate, endDate) =>
   getRecordsCore(db, startDate, endDate)
+
+export const getFirstRecordDate = () => getFirstRecordDateCore(db)
 
 export const updateRecord = (date, key, value) =>
   updateRecordCore(db, date, key, value)

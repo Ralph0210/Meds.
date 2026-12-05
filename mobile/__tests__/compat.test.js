@@ -11,6 +11,7 @@ import {
   updateRecordCore,
   getRecordCore,
   getRecordsCore,
+  getFirstRecordDateCore,
 } from "../lib/db-core"
 import { getDosesForDate, getDaySegments, parseDateKey, isScheduledOn } from "../lib/schedule"
 import { normalizeMedColor, resolveMedColor, MED_COLORS } from "../theme/medColors"
@@ -173,6 +174,15 @@ describe("upgrading from v1.0.x", () => {
     expect(doses.map((d) => d.key).sort()).toEqual(meds.flatMap((m) => m.keys).sort())
     expect(getDaySegments(meds, record, day).filter((s) => s.completed)).toHaveLength(3)
     expect(Object.keys(getRecordsCore(db, "2025-03-01", "2025-03-31"))).toEqual(["2025-03-02"])
+  })
+
+  it("finds the first recorded day, where History starts", () => {
+    const db = openDb()
+    initDatabaseCore(db)
+    expect(getFirstRecordDateCore(db)).toBeNull()
+    updateRecordCore(db, "2025-06-10", "med_a_0", true)
+    updateRecordCore(db, "2024-11-03", "med_a_0", true)
+    expect(getFirstRecordDateCore(db)).toBe("2024-11-03")
   })
 
   it("keeps v1 schedules (custom times, placeholders, courses)", () => {

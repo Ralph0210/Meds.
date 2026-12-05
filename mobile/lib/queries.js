@@ -3,6 +3,7 @@ import {
   getMedications,
   getRecord,
   getRecords,
+  getFirstRecordDate,
   updateRecord,
   addMedication,
   updateMedication,
@@ -33,6 +34,13 @@ export const useRecords = (fromKey, toKey) =>
     placeholderData: (prev) => prev,
   })
 
+/** First date anything was recorded ("YYYY-MM-DD"), or null. */
+export const useFirstRecordDate = () =>
+  useQuery({
+    queryKey: ["firstRecord"],
+    queryFn: () => getFirstRecordDate(),
+  })
+
 /** Toggle a dose on a date with an optimistic update. */
 export function useToggleDose(dateKey) {
   const queryClient = useQueryClient()
@@ -60,6 +68,7 @@ export function useToggleDose(dateKey) {
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["record", dateKey] })
       queryClient.invalidateQueries({ queryKey: ["history"] })
+      queryClient.invalidateQueries({ queryKey: ["firstRecord"] })
     },
   })
 }

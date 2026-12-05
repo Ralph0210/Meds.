@@ -63,10 +63,10 @@
     "versionLine": "版本 %{version}"
   },
   "history": {
-    "previousMonth": "上個月",
-    "nextMonth": "下個月",
     "emptyTitle": "尚無紀錄",
-    "emptyDesc": "新增藥物後，服藥狀況會顯示在這裡。"
+    "emptyDesc": "新增藥物後，服藥狀況會顯示在這裡。",
+    "since": "自 %{month} 起",
+    "hint": "點選日期查看當天服藥"
   },
   "onboarding": {
     "slide1Title": "用您的方式追蹤藥物",
@@ -221,6 +221,20 @@
     "Lotion": "乳液",
     "Topical": "貼片",
     "Vial": "小瓶",
-    "Vitamin": "保健品"
+    "Vitamin": "保健品",
+    "Heart": "心臟",
+    "Mind": "身心",
+    "Sleep": "睡眠",
+    "Lungs": "呼吸",
+    "Allergy": "過敏",
+    "Fever": "發燒",
+    "Eye": "眼睛",
+    "Ear": "耳朵",
+    "Cold": "感冒",
+    "Sun": "維生素 D",
+    "Herbal": "草本",
+    "FirstAid": "急救",
+    "Child": "兒童",
+    "Pet": "寵物"
   }
 }

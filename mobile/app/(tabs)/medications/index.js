@@ -31,7 +31,12 @@ export default function MedicationsScreen() {
         />
       </Stack.Toolbar>
 
-      <TabPage title={t("tabs.medications")}>
+      <TabPage
+        title={t("tabs.medications")}
+        subtitle={
+          meds.length > 0 ? t("manager.footer", { count: meds.length }) : undefined
+        }
+      >
         {isLoading ? null : meds.length === 0 ? (
           <EmptyState
             symbol="pills"
@@ -42,10 +47,7 @@ export default function MedicationsScreen() {
             onAction={add}
           />
         ) : (
-          <ListSection
-            separatorInset={68}
-            footer={t("manager.footer", { count: meds.length })}
-          >
+          <ListSection separatorInset={68}>
             {meds.map((med) => (
               <ListRow
                 key={med.id}

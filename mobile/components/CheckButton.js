@@ -3,7 +3,7 @@ import { Pressable } from "react-native"
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
-  withSpring,
+  Easing,
   withSequence,
   withTiming,
   interpolateColor,
@@ -30,7 +30,7 @@ export default function CheckButton({
   const scale = useSharedValue(1)
 
   useEffect(() => {
-    progress.value = withTiming(checked ? 1 : 0, { duration: 180 })
+    progress.value = withTiming(checked ? 1 : 0, { duration: 150 })
   }, [checked, progress])
 
   const handlePress = () => {
@@ -40,9 +40,10 @@ export default function CheckButton({
     } else {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
     }
+    // A quick press, no bounce: about 180ms in all.
     scale.value = withSequence(
-      withSpring(0.82, { damping: 20, stiffness: 600 }),
-      withSpring(1, { damping: 9, stiffness: 260 }),
+      withTiming(0.9, { duration: 60 }),
+      withTiming(1, { duration: 120, easing: Easing.out(Easing.quad) }),
     )
     onToggle?.(!checked)
   }

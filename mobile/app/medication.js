@@ -474,8 +474,8 @@ function MedicationForm({ medication }) {
                 </HStack>
               ))}
             </VStack>
-            <VStack alignment="leading" spacing={10} modifiers={[padding({ vertical: 6 })]}>
-              {chunk(ICON_KEYS, 8).map((row, r) => (
+            <VStack alignment="leading" spacing={12} modifiers={[padding({ vertical: 6 })]}>
+              {chunk(ICON_KEYS, 6).map((row, r) => (
                 <HStack key={`icons-${r}`}>
                   {row.map((key) => {
                     const selected = form.icon === key
@@ -484,14 +484,14 @@ function MedicationForm({ medication }) {
                       <Image
                         key={key}
                         systemName={ICONS[key]}
-                        size={18}
+                        size={22}
                         color={selected ? tintColor : colors.secondaryLabel}
                         modifiers={[
-                          frame({ width: 36, height: 36 }),
+                          frame({ width: 46, height: 46 }),
                           background(
                             selected ? withAlpha(tintColor, 0.18) : colors.fill,
                             shapes.roundedRectangle({
-                              cornerRadius: 10,
+                              cornerRadius: 13,
                               roundedCornerStyle: "continuous",
                             }),
                           ),

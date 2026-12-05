@@ -3,7 +3,8 @@ import Svg, { Circle, G } from "react-native-svg"
 import Animated, {
   useSharedValue,
   useAnimatedProps,
-  withSpring,
+  withTiming,
+  Easing,
 } from "react-native-reanimated"
 import { useTheme } from "../theme"
 
@@ -22,9 +23,9 @@ const Segment = memo(function Segment({
   const progress = useSharedValue(completed ? 1 : 0)
 
   useEffect(() => {
-    progress.value = withSpring(completed ? 1 : 0, {
-      damping: 18,
-      stiffness: 140,
+    progress.value = withTiming(completed ? 1 : 0, {
+      duration: 220,
+      easing: Easing.out(Easing.cubic),
     })
   }, [completed, progress])
 

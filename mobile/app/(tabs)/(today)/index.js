@@ -87,12 +87,9 @@ export default function TodayScreen() {
 
       <TabPage
         title={relativeDayTitle(selectedDate)}
+        subtitle={longDate(selectedDate)}
         trailingSpace={isToday ? 76 : 168}
       >
-        <Text style={[styles.date, { color: colors.secondaryLabel }]}>
-          {longDate(selectedDate)}
-        </Text>
-
         <WeekStrip
           meds={meds}
           selectedDate={selectedDate}
@@ -168,12 +165,6 @@ export default function TodayScreen() {
 }
 
 const styles = StyleSheet.create({
-  date: {
-    ...Type.subheadline,
-    fontWeight: "500",
-    paddingHorizontal: Spacing.lg + 2,
-    marginBottom: Spacing.md,
-  },
   slotHeader: {
     flexDirection: "row",
     alignItems: "center",

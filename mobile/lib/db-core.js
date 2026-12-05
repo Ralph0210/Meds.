@@ -265,6 +265,12 @@ export const getRecordsCore = (db, startDate, endDate) => {
   return map
 }
 
+/** Date key ("YYYY-MM-DD") of the first day anything was recorded, or null. */
+export const getFirstRecordDateCore = (db) => {
+  const row = db.getFirstSync("SELECT MIN(date) AS first FROM records")
+  return row?.first ?? null
+}
+
 export const updateRecordCore = (db, date, key, value) => {
   return db.withTransactionSync(() => {
     let record = db.getFirstSync("SELECT * FROM records WHERE date = ?", [date])

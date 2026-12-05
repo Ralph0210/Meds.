@@ -1,4 +1,4 @@
-import { forwardRef, useState } from "react"
+import { forwardRef, useRef, useState } from "react"
 import { ScrollView, Text, View, StyleSheet } from "react-native"
 import { Stack } from "expo-router"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
@@ -11,6 +11,8 @@ const TITLE_LINE = Type.largeTitle.lineHeight
 // Center the large title on the bar buttons, so it shares their row.
 const TITLE_TOP = (BAR_HEIGHT - TITLE_LINE) / 2
 const HAS_GLASS = isLiquidGlassAvailable()
+// How close to the bottom (in points) counts as "near the end".
+const NEAR_END = 800
 
 /**
  * Scrolling page for a tab root. The large title sits on the same row as the
@@ -18,18 +20,32 @@ const HAS_GLASS = isLiquidGlassAvailable()
  * centered title in the bar once it scrolls away.
  *
  * `trailingSpace` reserves room on the right for that screen's toolbar buttons.
+ * `subtitle` is a quiet line under the title (Today's date, a count), so every
+ * tab opens with the same title, subtitle, then content rhythm.
+ * `onNearEnd` fires as the bottom comes into reach, to load more.
  */
 const TabPage = forwardRef(function TabPage(
-  { title, trailingSpace = 76, children, contentContainerStyle },
+  { title, subtitle, trailingSpace = 76, onNearEnd, children, contentContainerStyle },
   ref,
 ) {
   const insets = useSafeAreaInsets()
   const { colors, isDark } = useTheme()
   const [collapsed, setCollapsed] = useState(false)
+  // Content height onNearEnd last fired at, so it fires once per batch.
+  const firedAt = useRef(0)
 
   const onScroll = (e) => {
-    const next = e.nativeEvent.contentOffset.y > TITLE_LINE
+    const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent
+    const next = contentOffset.y > TITLE_LINE
     if (next !== collapsed) setCollapsed(next)
+    if (
+      onNearEnd &&
+      contentSize.height !== firedAt.current &&
+      contentOffset.y + layoutMeasurement.height > contentSize.height - NEAR_END
+    ) {
+      firedAt.current = contentSize.height
+      onNearEnd()
+    }
   }
 
   return (
@@ -82,6 +98,11 @@ const TabPage = forwardRef(function TabPage(
             {title}
           </Text>
         </View>
+        {subtitle ? (
+          <Text style={[styles.subtitle, { color: colors.secondaryLabel }]}>
+            {subtitle}
+          </Text>
+        ) : null}
         {children}
       </ScrollView>
     </>
@@ -96,5 +117,11 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingLeft: Spacing.lg + 2,
     marginBottom: Spacing.xs,
+  },
+  subtitle: {
+    ...Type.subheadline,
+    fontWeight: "500",
+    paddingHorizontal: Spacing.lg + 2,
+    marginBottom: Spacing.md,
   },
 })
