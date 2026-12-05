@@ -8,15 +8,6 @@
     "icon": "./assets/icon-1024.png",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
-    "splash": {
-      "image": "./assets/splash.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#F8F1EA",
-      "dark": {
-        "image": "./assets/splash.png",
-        "backgroundColor": "#120E13"
-      }
-    },
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.ralph0210.medtracker",
@@ -47,7 +38,15 @@
         }
       ],
       "expo-localization",
-      "expo-splash-screen",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#F8F1EA",
+          "dark": {
+            "backgroundColor": "#120E13"
+          }
+        }
+      ],
       "expo-status-bar"
     ],
     "extra": {
