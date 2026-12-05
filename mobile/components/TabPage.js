@@ -6,13 +6,13 @@ import { isLiquidGlassAvailable } from "expo-glass-effect"
 import { useTheme, Spacing, Type } from "../theme"
 
 // Height of the navigation bar's button row. Bar buttons are centered in it.
-const BAR_HEIGHT = 44
+export const BAR_HEIGHT = 44
 const TITLE_LINE = Type.largeTitle.lineHeight
 // Center the large title on the bar buttons, so it shares their row.
 const TITLE_TOP = (BAR_HEIGHT - TITLE_LINE) / 2
 const HAS_GLASS = isLiquidGlassAvailable()
-// How close to the bottom (in points) counts as "near the end".
-const NEAR_END = 800
+// How close to the top (in points) counts as "near the top".
+const NEAR_EDGE = 1200
 
 /**
  * Scrolling page for a tab root. The large title sits on the same row as the
@@ -22,29 +22,38 @@ const NEAR_END = 800
  * `trailingSpace` reserves room on the right for that screen's toolbar buttons.
  * `subtitle` is a quiet line under the title (Today's date, a count), so every
  * tab opens with the same title, subtitle, then content rhythm.
- * `onNearEnd` fires as the bottom comes into reach, to load more.
+ * `onNearTop` fires as the top comes into reach, to load earlier content;
+ * other props go to the ScrollView.
  */
 const TabPage = forwardRef(function TabPage(
-  { title, subtitle, trailingSpace = 76, onNearEnd, children, contentContainerStyle },
+  {
+    title,
+    subtitle,
+    trailingSpace = 76,
+    onNearTop,
+    children,
+    contentContainerStyle,
+    ...scrollProps
+  },
   ref,
 ) {
   const insets = useSafeAreaInsets()
   const { colors, isDark } = useTheme()
   const [collapsed, setCollapsed] = useState(false)
-  // Content height onNearEnd last fired at, so it fires once per batch.
+  // Content height onNearTop last fired at, so it fires once per batch.
   const firedAt = useRef(0)
 
   const onScroll = (e) => {
-    const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent
+    const { contentOffset, contentSize } = e.nativeEvent
     const next = contentOffset.y > TITLE_LINE
     if (next !== collapsed) setCollapsed(next)
     if (
-      onNearEnd &&
+      onNearTop &&
       contentSize.height !== firedAt.current &&
-      contentOffset.y + layoutMeasurement.height > contentSize.height - NEAR_END
+      contentOffset.y < NEAR_EDGE
     ) {
       firedAt.current = contentSize.height
-      onNearEnd()
+      onNearTop()
     }
   }
 
@@ -68,6 +77,7 @@ const TabPage = forwardRef(function TabPage(
         }}
       />
       <ScrollView
+        {...scrollProps}
         ref={ref}
         contentInsetAdjustmentBehavior="never"
         automaticallyAdjustContentInsets={false}

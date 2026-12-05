@@ -11,9 +11,40 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.ralph0210.medtracker",
+      "appleTeamId": "328JJAU25F",
       "buildNumber": "2",
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "CFBundleDocumentTypes": [
+          {
+            "CFBundleTypeName": "Meds. Backup",
+            "CFBundleTypeRole": "Viewer",
+            "LSHandlerRank": "Owner",
+            "LSItemContentTypes": [
+              "com.ralph0210.medtracker.backup"
+            ]
+          }
+        ],
+        "UTExportedTypeDeclarations": [
+          {
+            "UTTypeIdentifier": "com.ralph0210.medtracker.backup",
+            "UTTypeDescription": "Meds. Backup",
+            "UTTypeConformsTo": [
+              "public.json",
+              "public.data",
+              "public.content"
+            ],
+            "UTTypeTagSpecification": {
+              "public.filename-extension": [
+                "medsbackup"
+              ],
+              "public.mime-type": [
+                "application/x-medsbackup"
+              ]
+            }
+          }
+        ],
+        "LSSupportsOpeningDocumentsInPlace": false
       }
     },
     "android": {

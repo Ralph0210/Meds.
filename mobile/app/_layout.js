@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react"
 import { AppState } from "react-native"
+import { GestureHandlerRootView } from "react-native-gesture-handler"
 import { Stack, ThemeProvider, DarkTheme, DefaultTheme } from "expo-router"
 import * as SplashScreen from "expo-splash-screen"
 import { isLiquidGlassAvailable } from "expo-glass-effect"
@@ -108,6 +109,16 @@ function RootNavigator() {
             }}
           />
         </Stack.Protected>
+
+        {/* Reachable before onboarding too: a new iPhone can restore first. */}
+        <Stack.Screen
+          name="backup"
+          options={{
+            presentation: "modal",
+            headerShown: true,
+            contentStyle: { backgroundColor: HAS_GLASS ? "transparent" : colors.surface },
+          }}
+        />
       </Stack>
       <StatusBar style="auto" />
     </ThemeProvider>
@@ -116,10 +127,12 @@ function RootNavigator() {
 
 export default function RootLayout() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <OnboardingProvider>
-        <RootNavigator />
-      </OnboardingProvider>
-    </QueryClientProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <QueryClientProvider client={queryClient}>
+        <OnboardingProvider>
+          <RootNavigator />
+        </OnboardingProvider>
+      </QueryClientProvider>
+    </GestureHandlerRootView>
   )
 }

@@ -23,15 +23,19 @@ export default function CheckButton({
   size = 30,
   disabled = false,
   accessibilityLabel,
+  skipped = false,
 }) {
   const { colors } = useTheme()
-  const tint = color || colors.accent
-  const progress = useSharedValue(checked ? 1 : 0)
+  // A skipped dose fills gray with a dash; tapping it still marks it taken.
+  const showSkipped = skipped && !checked
+  const tint = showSkipped ? colors.muted : color || colors.accent
+  const filled = checked || showSkipped
+  const progress = useSharedValue(filled ? 1 : 0)
   const scale = useSharedValue(1)
 
   useEffect(() => {
-    progress.value = withTiming(checked ? 1 : 0, { duration: 150 })
-  }, [checked, progress])
+    progress.value = withTiming(filled ? 1 : 0, { duration: 150 })
+  }, [filled, progress])
 
   const handlePress = () => {
     if (disabled) return
@@ -92,8 +96,8 @@ export default function CheckButton({
       >
         <Animated.View style={checkStyle}>
           <SymbolView
-            name="checkmark"
-            tintColor={colors.onAccent}
+            name={showSkipped ? "minus" : "checkmark"}
+            tintColor={showSkipped ? "#FFFFFF" : colors.onAccent}
             size={size * 0.5}
             weight="bold"
           />

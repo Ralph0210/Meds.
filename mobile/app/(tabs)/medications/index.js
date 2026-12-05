@@ -64,6 +64,12 @@ export default function MedicationsScreen() {
 
         <ListSection header={t("settings.title")} separatorInset={58}>
           <ListRow
+            leading={<SettingsIcon symbol="externaldrive.fill" tone="purple" />}
+            title={t("backup.settingsRow")}
+            chevron
+            onPress={() => router.push("/backup")}
+          />
+          <ListRow
             leading={<SettingsIcon symbol="lock.shield.fill" tone="green" />}
             title={t("settings.privacy")}
             chevron

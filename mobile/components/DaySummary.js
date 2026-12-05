@@ -7,18 +7,16 @@ import { t } from "../lib/i18n"
 
 /**
  * Card at the top of Today: large completion ring plus a one-line status
- * ("2 of 5 taken", "All done", "Next: Night").
+ * ("2 of 5 taken", "All done", "Next: Evening"). Segments carry each dose's
+ * state; skipped doses count as handled, missed ones don't.
  */
-export default function DaySummary({
-  segments,
-  taken,
-  total,
-  nextSlot,
-  isToday,
-  isFuture,
-}) {
+export default function DaySummary({ segments, nextSlot, isToday, isFuture }) {
   const { colors } = useTheme()
-  const allDone = total > 0 && taken === total
+  const count = (state) => segments.filter((s) => s.state === state).length
+  const total = segments.length
+  const taken = count("taken")
+  const skipped = count("skipped")
+  const allDone = total > 0 && taken + skipped === total
 
   let title
   let detail
@@ -31,7 +29,9 @@ export default function DaySummary({
     detailSymbol = "calendar"
   } else if (allDone) {
     title = t("summary.allDone")
-    detail = t("summary.allDoneDetail", { count: total })
+    detail = skipped
+      ? t("summary.takenSkipped", { taken, skipped })
+      : t("summary.allDoneDetail", { count: total })
     detailSymbol = "checkmark.seal.fill"
     detailColor = colors.success
   } else {
@@ -40,7 +40,7 @@ export default function DaySummary({
       detail = t("summary.next", { slot: slotLabel(nextSlot) })
       detailSymbol = "clock.fill"
     } else {
-      detail = t("summary.missed", { count: total - taken })
+      detail = t("summary.missed", { count: total - taken - skipped })
       detailSymbol = "exclamationmark.circle.fill"
     }
   }

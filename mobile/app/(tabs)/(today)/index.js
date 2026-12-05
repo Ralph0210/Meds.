@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import { View, Text, StyleSheet } from "react-native"
 import { Stack, useRouter } from "expo-router"
 import { SymbolView } from "expo-symbols"
@@ -15,7 +15,9 @@ import {
   useToggleDose,
 } from "../../../lib/queries"
 import {
+  SKIPPED,
   daysBetween,
+  doseState,
   getDosesForDate,
   groupDosesBySlot,
   toDateKey,
@@ -52,19 +54,25 @@ export default function TodayScreen() {
   )
   const groups = useMemo(() => groupDosesBySlot(doses), [doses])
 
+  // Ticks each minute, so a dose turns "missed" once its time has passed.
+  const now = useNow()
   const takenData = record?.data || {}
-  const segments = doses.map((d) => ({
-    completed: takenData[d.key] === true,
-  }))
-  const taken = segments.filter((s) => s.completed).length
+  const states = Object.fromEntries(
+    doses.map((d) => [d.key, doseState(d, takenData, selectedDate, now)]),
+  )
+  const segments = doses.map((d) => ({ state: states[d.key] }))
 
-  // Next untaken time slot (for "Next: Night")
+  // First time slot with a dose still ahead (for "Next: Evening").
   const nextSlot = groups.find((g) =>
-    g.doses.some((d) => takenData[d.key] !== true),
+    g.doses.some((d) => states[d.key] === "pending"),
   )?.slot
 
   const onToggle = useCallback(
     (key, value) => toggle.mutate({ key, value }),
+    [toggle],
+  )
+  const onSkip = useCallback(
+    (key, skip) => toggle.mutate({ key, value: skip ? SKIPPED : false }),
     [toggle],
   )
 
@@ -118,8 +126,6 @@ export default function TodayScreen() {
           <>
             <DaySummary
               segments={segments}
-              taken={taken}
-              total={doses.length}
               nextSlot={nextSlot}
               isToday={isToday}
               isFuture={isFuture}
@@ -150,9 +156,11 @@ export default function TodayScreen() {
                     key={dose.key}
                     dose={dose}
                     date={selectedDate}
-                    taken={takenData[dose.key] === true}
+                    taken={states[dose.key] === "taken"}
+                    skipped={states[dose.key] === "skipped"}
                     canToggle={!isFuture}
                     onToggle={onToggle}
+                    onSkip={onSkip}
                   />
                 ))}
                 </ListSection>
@@ -162,6 +170,16 @@ export default function TodayScreen() {
       </TabPage>
     </>
   )
+}
+
+/** The current time, refreshed every minute. */
+function useNow() {
+  const [now, setNow] = useState(() => new Date())
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 60 * 1000)
+    return () => clearInterval(id)
+  }, [])
+  return now
 }
 
 const styles = StyleSheet.create({

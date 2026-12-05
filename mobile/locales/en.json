@@ -36,7 +36,8 @@
     "delete": "Delete",
     "close": "Close",
     "gotIt": "Got it",
-    "save": "Save"
+    "save": "Save",
+    "done": "Done"
   },
   "settings": {
     "title": "Settings",
@@ -180,7 +181,8 @@
     "missed": {
       "one": "1 dose not taken",
       "other": "%{count} doses not taken"
-    }
+    },
+    "takenSkipped": "%{taken} taken, %{skipped} skipped"
   },
   "course": {
     "day": "Day %{day} of %{total}",
@@ -237,5 +239,54 @@
     "FirstAid": "First aid",
     "Child": "Child",
     "Pet": "Pet"
+  },
+  "dose": {
+    "skip": "Skip",
+    "undoSkip": "Undo",
+    "skipped": "Skipped"
+  },
+  "backup": {
+    "title": "Your Data & Backup",
+    "settingsRow": "Your data & backup",
+    "make": "Make a backup file",
+    "making": "Making backup file…",
+    "restore": "Restore a backup file",
+    "footer": "Your medications are included in iCloud Backup. A backup file has everything too, and you can keep it anywhere: Files, AirDrop or email.",
+    "movingTitle": "Moving to a new iPhone",
+    "step1": "1. Make a backup file",
+    "step1Detail": "With the button above. It has your medications, schedules and history.",
+    "step2": "2. Send it to the new iPhone",
+    "step2Detail": "AirDrop it, or save it to iCloud Drive in Files.",
+    "step3": "3. Tap the file there",
+    "step3Detail": "Meds. opens and restores it. Or install Meds., then Restore a backup file.",
+    "restoreTitle": "Restore this backup?",
+    "summaryMeds": {
+      "one": "1 medication",
+      "other": "%{count} medications"
+    },
+    "summaryDays": {
+      "one": "1 day of history, from %{from}",
+      "other": "%{count} days of history, from %{from}"
+    },
+    "chooseHow": "Merge adds it to what's on this iPhone. Replace removes what's here first.",
+    "merge": "Merge",
+    "replace": "Replace",
+    "restored": "Backup restored",
+    "restoredDetail": {
+      "one": "1 medication and its history are back.",
+      "other": "%{count} medications and their history are back."
+    },
+    "mergedDetail": {
+      "zero": "History added. Every medication was already here.",
+      "one": "1 medication added, and history combined.",
+      "other": "%{count} medications added, and history combined."
+    },
+    "makeFailed": "Couldn't make the backup. Try again.",
+    "restoreFailed": "Couldn't restore the backup. Nothing was changed.",
+    "readFailed": "Couldn't read that file.",
+    "tooBig": "That file is too big to be a Meds. backup.",
+    "notBackup": "That file isn't a Meds. backup.",
+    "newer": "This backup is from a newer version of Meds. Update the app to restore it.",
+    "restoreLink": "Restore from a backup"
   }
 }

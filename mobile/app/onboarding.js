@@ -4,6 +4,7 @@ import {
   Text,
   Image,
   FlatList,
+  Pressable,
   StyleSheet,
   useWindowDimensions,
 } from "react-native"
@@ -122,6 +123,17 @@ export default function OnboardingScreen() {
           ))}
         </View>
         <GlassButton label={t(SLIDES[index].button)} fullWidth onPress={next} />
+        {/* Coming from another iPhone: restore instead of starting empty. */}
+        <Pressable
+          onPress={() => router.push("/backup")}
+          accessibilityRole="button"
+          hitSlop={8}
+          style={styles.restore}
+        >
+          <Text style={[Type.subheadline, { color: colors.accent, fontWeight: "600" }]}>
+            {t("backup.restoreLink")}
+          </Text>
+        </Pressable>
       </View>
     </View>
   )
@@ -176,6 +188,10 @@ const styles = StyleSheet.create({
     bottom: 0,
     paddingHorizontal: Spacing.xxl,
     gap: Spacing.xl,
+  },
+  restore: {
+    alignSelf: "center",
+    marginTop: -Spacing.sm,
   },
   dots: {
     flexDirection: "row",

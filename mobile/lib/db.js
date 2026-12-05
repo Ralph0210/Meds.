@@ -13,6 +13,7 @@ import {
   seedDefaultsCore,
   resetDatabaseCore,
 } from "./db-core"
+import { makeBackupCore, restoreBackupCore } from "./backup-core"
 
 let db
 
@@ -52,3 +53,7 @@ export const updateRecord = (date, key, value) =>
 export const seedDefaults = () => seedDefaultsCore(db, addMedicationCore)
 
 export const resetDatabase = () => resetDatabaseCore(db, initDatabaseCore)
+
+export const makeBackup = (options) => makeBackupCore(db, options)
+
+export const restoreBackup = (backup, mode) => restoreBackupCore(db, backup, mode)

@@ -36,7 +36,8 @@
     "delete": "刪除",
     "close": "關閉",
     "gotIt": "了解",
-    "save": "儲存"
+    "save": "儲存",
+    "done": "完成"
   },
   "settings": {
     "title": "設定",
@@ -179,7 +180,8 @@
     "missed": {
       "one": "1 次未服用",
       "other": "%{count} 次未服用"
-    }
+    },
+    "takenSkipped": "已服用 %{taken} 項，略過 %{skipped} 項"
   },
   "course": {
     "day": "第 %{day}／%{total} 天",
@@ -236,5 +238,54 @@
     "FirstAid": "急救",
     "Child": "兒童",
     "Pet": "寵物"
+  },
+  "dose": {
+    "skip": "略過",
+    "undoSkip": "復原",
+    "skipped": "已略過"
+  },
+  "backup": {
+    "title": "資料與備份",
+    "settingsRow": "資料與備份",
+    "make": "製作備份檔",
+    "making": "正在製作備份檔…",
+    "restore": "從備份檔還原",
+    "footer": "您的藥物資料已包含在 iCloud 備份中。備份檔同樣包含所有資料，可存放在任何地方：檔案、AirDrop 或電子郵件。",
+    "movingTitle": "換新 iPhone",
+    "step1": "1. 製作備份檔",
+    "step1Detail": "使用上方按鈕。內含您的藥物、服藥時間與紀錄。",
+    "step2": "2. 傳到新 iPhone",
+    "step2Detail": "使用 AirDrop，或存到「檔案」中的 iCloud 雲碟。",
+    "step3": "3. 在新 iPhone 上點一下檔案",
+    "step3Detail": "Meds. 會開啟並還原。或先安裝 Meds.，再選「從備份檔還原」。",
+    "restoreTitle": "要還原這份備份嗎？",
+    "summaryMeds": {
+      "one": "1 項藥物",
+      "other": "%{count} 項藥物"
+    },
+    "summaryDays": {
+      "one": "1 天的紀錄，自 %{from} 起",
+      "other": "%{count} 天的紀錄，自 %{from} 起"
+    },
+    "chooseHow": "「合併」會加入這支 iPhone 上現有的資料。「取代」會先移除這裡的資料。",
+    "merge": "合併",
+    "replace": "取代",
+    "restored": "已還原備份",
+    "restoredDetail": {
+      "one": "已還原 1 項藥物及其紀錄。",
+      "other": "已還原 %{count} 項藥物及其紀錄。"
+    },
+    "mergedDetail": {
+      "zero": "已加入紀錄，所有藥物原本就在這裡。",
+      "one": "已新增 1 項藥物並合併紀錄。",
+      "other": "已新增 %{count} 項藥物並合併紀錄。"
+    },
+    "makeFailed": "無法製作備份，請再試一次。",
+    "restoreFailed": "無法還原備份，資料未變更。",
+    "readFailed": "無法讀取該檔案。",
+    "tooBig": "這個檔案太大，不是 Meds. 備份檔。",
+    "notBackup": "這個檔案不是 Meds. 備份檔。",
+    "newer": "這份備份來自較新版本的 Meds.，請更新 App 後再還原。",
+    "restoreLink": "從備份還原"
   }
 }

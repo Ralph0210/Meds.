@@ -56,8 +56,9 @@ const Segment = memo(function Segment({
 })
 
 /**
- * Segmented completion ring: one arc per dose, in the accent color,
- * filling in as doses are taken.
+ * Segmented completion ring: one arc per dose. Taken doses fill in the
+ * accent color; skipped and missed doses fill gray; doses still ahead stay
+ * empty. A segment is { state } or, from older callers, { completed }.
  */
 export default function ProgressRing({
   segments = [],
@@ -93,8 +94,8 @@ export default function ProgressRing({
           size={size}
           r={r}
           rotation={-90 + (360 / total) * i + (gap / 2 / circum) * 360}
-          color={fill}
-          completed={seg.completed}
+          color={seg.state && seg.state !== "taken" ? colors.muted : fill}
+          completed={seg.state ? seg.state !== "pending" : seg.completed}
           strokeWidth={strokeWidth}
           dashLength={dashLength}
           circum={circum}

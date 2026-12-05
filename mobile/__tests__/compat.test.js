@@ -3,7 +3,7 @@
  * unchanged in this version. Runs against a real SQLite database
  * (Node's built-in driver) through the app's own db-core.
  */
-import { DatabaseSync } from "node:sqlite"
+import { openDb } from "../test-utils/sqlite"
 import {
   initDatabaseCore,
   getMedicationsCore,
@@ -23,33 +23,6 @@ jest.mock("../lib/i18n", () => ({
   t: (key, opts) => (opts ? `${key}:${JSON.stringify(opts)}` : key),
   getCurrentLocale: () => "en",
 }))
-
-// expo-sqlite's sync API, on top of node:sqlite
-function openDb() {
-  const raw = new DatabaseSync(":memory:")
-  const norm = (params = []) => params.map((p) => (p === undefined ? null : p))
-  return {
-    raw,
-    execSync: (sql) => raw.exec(sql),
-    runSync: (sql, params) => {
-      const r = raw.prepare(sql).run(...norm(params))
-      return { lastInsertRowId: Number(r.lastInsertRowid), changes: r.changes }
-    },
-    getAllSync: (sql, params) => raw.prepare(sql).all(...norm(params)),
-    getFirstSync: (sql, params) => raw.prepare(sql).get(...norm(params)) ?? null,
-    withTransactionSync: (cb) => {
-      raw.exec("BEGIN")
-      try {
-        const out = cb()
-        raw.exec("COMMIT")
-        return out
-      } catch (e) {
-        raw.exec("ROLLBACK")
-        throw e
-      }
-    },
-  }
-}
 
 // Rows exactly as v1.0.x stored them (JSON text columns, legacy colors).
 const V1_MEDS = [

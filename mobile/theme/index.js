@@ -31,6 +31,7 @@ const light = {
   success: ACCENT.light, // "done" uses the accent: one color for completion
   danger: "#D24F39",
   ringTrack: "rgba(70,35,70,0.08)",
+  muted: "#9E919C", // skipped and missed doses: ring segments, the skipped check
 }
 
 const dark = {
@@ -49,6 +50,7 @@ const dark = {
   success: ACCENT.dark,
   danger: "#ED7761",
   ringTrack: "rgba(240,225,245,0.11)",
+  muted: "#827785",
 }
 
 export const Palette = { light, dark }

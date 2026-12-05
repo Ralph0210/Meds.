@@ -154,13 +154,40 @@ export function groupDosesBySlot(doses) {
   return [...groups.values()].sort((a, b) => a.minutes - b.minutes)
 }
 
-/** Ring segments for a day: one per dose, coloured by medication. */
-export function getDaySegments(meds, record, date) {
+/**
+ * Stored value for a dose the user chose to skip. Records hold `true` for
+ * taken; every version reads only `=== true` as taken, so older builds and
+ * backups see a skip as "not taken" and nothing breaks.
+ */
+export const SKIPPED = "skipped"
+
+// How long after its time a dose still counts as "up next" rather than missed.
+export const DOSE_GRACE_MINUTES = 120
+
+/**
+ * Where a dose stands: "taken", "skipped" (by the user), "missed" (its time,
+ * plus grace, has passed) or "pending" (still ahead). Missed is shown, never
+ * stored, so a dose can still be checked off late.
+ */
+export function doseState(dose, data, date, now = new Date()) {
+  const value = data?.[dose.key]
+  if (value === true) return "taken"
+  if (value === SKIPPED) return "skipped"
+  const day = startOfDay(date).getTime()
+  const today = startOfDay(now).getTime()
+  if (day > today) return "pending"
+  if (day < today) return "missed"
+  const nowMinutes = now.getHours() * 60 + now.getMinutes()
+  return nowMinutes > dose.minutes + DOSE_GRACE_MINUTES ? "missed" : "pending"
+}
+
+/** Ring segments for a day: one per dose, in time order. */
+export function getDaySegments(meds, record, date, now = new Date()) {
   const data = record?.data || {}
-  return getDosesForDate(meds, date).map((dose) => ({
-    color: dose.med.color,
-    completed: data[dose.key] === true,
-  }))
+  return getDosesForDate(meds, date).map((dose) => {
+    const state = doseState(dose, data, date, now)
+    return { state, completed: state === "taken" }
+  })
 }
 
 /**

@@ -1,8 +1,9 @@
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { View, Text, StyleSheet, useWindowDimensions } from "react-native"
 import { useRouter } from "expo-router"
+import { useSafeAreaInsets } from "react-native-safe-area-context"
 import CalendarGrid from "../../../components/CalendarGrid"
-import TabPage from "../../../components/TabPage"
+import TabPage, { BAR_HEIGHT } from "../../../components/TabPage"
 import EmptyState from "../../../components/EmptyState"
 import { useAppStore } from "../../../store/useAppStore"
 import {
@@ -22,45 +23,62 @@ import { t } from "../../../lib/i18n"
 
 const CARD_MARGIN = Spacing.lg
 const CARD_PADDING = Spacing.md
-// Months drawn at first, and how many more each time the bottom comes near.
-const FIRST_MONTHS = 3
+// Months drawn at first (this one and earlier), and how many more load each
+// time the top comes near.
+const FIRST_MONTHS = 4
 const MORE_MONTHS = 6
+// Months shown after this one, empty until they arrive.
+const FUTURE_MONTHS = 1
+// Index of the first month card among the scroll content's children: the
+// title row and subtitle come first. Keeps the view steady as months load.
+const FIRST_CARD_INDEX = 2
 
 /**
- * History: one card per month, newest first, back to the first month
- * anything was recorded. Older months load as the page scrolls.
+ * History: one card per month in calendar order, opening on this month with
+ * the next one below. Earlier months, back to the first one with a record,
+ * sit above and load as the page scrolls up.
  */
 export default function HistoryScreen() {
   const router = useRouter()
   const { colors } = useTheme()
   const { width } = useWindowDimensions()
+  const insets = useSafeAreaInsets()
   const setSelectedDate = useAppStore((s) => s.setSelectedDate)
   const [shown, setShown] = useState(FIRST_MONTHS)
+  const [positioned, setPositioned] = useState(false)
+  // Where this month's card sits in the scroll content, once laid out.
+  const [currentY, setCurrentY] = useState(null)
+  const scrollRef = useRef(null)
 
   const today = startOfDay(new Date())
   const { data: meds = [], isLoading } = useMedications()
-  const { data: firstKey } = useFirstRecordDate()
+  const { data: firstKey, isLoading: firstLoading } = useFirstRecordDate()
   // Days before the first record were never tracked, so they get no ring.
   const firstDay = firstKey ? parseDateKey(firstKey) : today
 
-  // Every month from this one back to the first recorded one.
-  const months = useMemo(() => {
+  // Every month from the first recorded one to this one, oldest first.
+  const past = useMemo(() => {
     const list = []
-    let d = new Date(today.getFullYear(), today.getMonth(), 1)
     const stop = new Date(firstDay.getFullYear(), firstDay.getMonth(), 1)
-    do {
-      list.push(d)
+    let d = new Date(today.getFullYear(), today.getMonth(), 1)
+    while (d >= stop) {
+      list.unshift(d)
       d = new Date(d.getFullYear(), d.getMonth() - 1, 1)
-    } while (d >= stop)
+    }
     return list
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [toDateKey(today), toDateKey(firstDay)])
 
-  const visible = months.slice(0, shown)
-  const oldest = visible[visible.length - 1]
+  const future = Array.from(
+    { length: FUTURE_MONTHS },
+    (_, i) => new Date(today.getFullYear(), today.getMonth() + 1 + i, 1),
+  )
+  const visible = [...past.slice(-shown), ...future]
+  const currentKey = toDateKey(past[past.length - 1])
+  const last = future[future.length - 1] ?? past[past.length - 1]
   const { data: records } = useRecords(
-    toDateKey(oldest),
-    toDateKey(new Date(today.getFullYear(), today.getMonth() + 1, 0)),
+    toDateKey(visible[0]),
+    toDateKey(new Date(last.getFullYear(), last.getMonth() + 1, 0)),
   )
 
   const openDay = (day) => {
@@ -71,10 +89,21 @@ export default function HistoryScreen() {
   const getSegments = (day) =>
     day < firstDay ? [] : getDaySegments(meds, records?.[toDateKey(day)], day)
 
+  // Open with this month just under the bar, earlier months above. Months
+  // are drawn only once the first record date is known (it decides which
+  // come first), so the first measurement is the final one.
+  useEffect(() => {
+    if (positioned || currentY == null) return
+    const y = currentY - (insets.top + BAR_HEIGHT + Spacing.sm)
+    scrollRef.current?.scrollTo({ y: Math.max(0, y), animated: false })
+    setPositioned(true)
+  }, [positioned, currentY, insets.top])
+
   const gridWidth = width - CARD_MARGIN * 2 - CARD_PADDING * 2
 
   return (
     <TabPage
+      ref={scrollRef}
       title={t("tabs.history")}
       subtitle={
         firstKey
@@ -82,12 +111,42 @@ export default function HistoryScreen() {
           : t("history.hint")
       }
       trailingSpace={Spacing.lg}
-      onNearEnd={
-        shown < months.length
-          ? () => setShown((n) => Math.min(n + MORE_MONTHS, months.length))
+      maintainVisibleContentPosition={{ minIndexForVisible: FIRST_CARD_INDEX }}
+      contentContainerStyle={{ opacity: positioned ? 1 : 0 }}
+      onNearTop={
+        positioned && shown < past.length
+          ? () => setShown((n) => Math.min(n + MORE_MONTHS, past.length))
           : undefined
       }
     >
+      {firstLoading ? null : visible.map((month) => {
+        const key = toDateKey(month)
+        return (
+          <View
+            key={key}
+            onLayout={
+              key === currentKey
+                ? (e) => setCurrentY(e.nativeEvent.layout.y)
+                : undefined
+            }
+            style={[styles.card, { backgroundColor: colors.surface }]}
+          >
+            <Text
+              accessibilityRole="header"
+              style={[Type.title3, styles.monthTitle, { color: colors.label }]}
+            >
+              {monthTitle(month)}
+            </Text>
+            <CalendarGrid
+              month={month}
+              width={gridWidth}
+              getSegments={getSegments}
+              onDayPress={openDay}
+            />
+          </View>
+        )
+      })}
+
       {!isLoading && meds.length === 0 ? (
         <EmptyState
           compact
@@ -96,26 +155,6 @@ export default function HistoryScreen() {
           description={t("history.emptyDesc")}
         />
       ) : null}
-
-      {visible.map((month) => (
-        <View
-          key={toDateKey(month)}
-          style={[styles.card, { backgroundColor: colors.surface }]}
-        >
-          <Text
-            accessibilityRole="header"
-            style={[Type.title3, styles.monthTitle, { color: colors.label }]}
-          >
-            {monthTitle(month)}
-          </Text>
-          <CalendarGrid
-            month={month}
-            width={gridWidth}
-            getSegments={getSegments}
-            onDayPress={openDay}
-          />
-        </View>
-      ))}
     </TabPage>
   )
 }

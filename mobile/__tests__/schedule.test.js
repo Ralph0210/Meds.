@@ -3,6 +3,8 @@ import {
   getDosesForDate,
   groupDosesBySlot,
   getDaySegments,
+  doseState,
+  SKIPPED,
   parseClockTime,
   formatClockTime,
   getCourseProgress,
@@ -96,6 +98,40 @@ describe("doses", () => {
     const segs = getDaySegments(meds, record, day(2026, 1, 1))
     expect(segs).toHaveLength(4)
     expect(segs.filter((x) => x.completed)).toHaveLength(2)
+  })
+})
+
+describe("dose state", () => {
+  const morning = { key: "m_0", minutes: 8 * 60 }
+  const evening = { key: "e_0", minutes: 18 * 60 }
+  const today = day(2026, 3, 10)
+  const at = (h, m = 0) => new Date(2026, 2, 10, h, m)
+
+  it("reads taken and skipped from the record", () => {
+    expect(doseState(morning, { m_0: true }, today, at(9))).toBe("taken")
+    expect(doseState(morning, { m_0: SKIPPED }, today, at(9))).toBe("skipped")
+    expect(doseState(morning, { m_0: false }, today, at(7))).toBe("pending")
+  })
+
+  it("turns missed two hours after the dose time, today only", () => {
+    expect(doseState(morning, {}, today, at(10, 0))).toBe("pending")
+    expect(doseState(morning, {}, today, at(10, 1))).toBe("missed")
+    expect(doseState(evening, {}, today, at(18, 5))).toBe("pending")
+  })
+
+  it("treats past days as missed and future days as pending", () => {
+    expect(doseState(evening, {}, day(2026, 3, 9), at(7))).toBe("missed")
+    expect(doseState(morning, {}, day(2026, 3, 11), at(23))).toBe("pending")
+  })
+
+  it("at 6 PM, morning doses are missed and the evening ones are next", () => {
+    const record = { data: { k_0: false } }
+    const meds = [
+      med({ id: 1, keys: ["k_0"], times: ["Morning"] }),
+      med({ id: 2, keys: ["j_0"], times: ["Evening"] }),
+    ]
+    const segs = getDaySegments(meds, record, today, at(18))
+    expect(segs.map((x) => x.state)).toEqual(["missed", "pending"])
   })
 })
 
