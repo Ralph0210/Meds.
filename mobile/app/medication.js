@@ -10,6 +10,8 @@ import {
   Picker,
   Toggle,
   DatePicker,
+  Spacer,
+  Label,
   LabeledContent,
   Button,
   Text,
@@ -30,13 +32,12 @@ import {
   background,
   shapes,
   onTapGesture,
-  buttonStyle,
-  labelStyle,
-  foregroundStyle,
   font,
   padding,
   accessibilityLabel,
   accessibilityAddTraits,
+  listRowBackground,
+  scrollContentBackground,
 } from "@expo/ui/swift-ui/modifiers"
 import { useMedicationForm } from "../hooks/useMedicationForm"
 import {
@@ -49,27 +50,37 @@ import {
   hasNotificationPermission,
 } from "../lib/notificationService"
 import {
-  PRESET_SLOTS,
   isPresetSlot,
   slotMinutes,
   minutesToDate,
   formatClockTime,
-  parseClockTime,
   parseDateKey,
   toDateKey,
 } from "../lib/schedule"
-import { presetLabel, slotLabel } from "../lib/format"
+import { presetLabel, slotSymbol } from "../lib/format"
 import { MED_COLORS, resolveMedColor, withAlpha } from "../theme/medColors"
 import { ICONS, ICON_KEYS } from "../theme/icons"
 import { useTheme } from "../theme"
 import { t } from "../lib/i18n"
 
-const SPECIFIC_TIME = "__time"
-
 const FREQUENCY_PRESETS = {
   "1x Daily": ["Morning"],
   "2x Daily": ["Morning", "Night"],
   "3x Daily": ["Morning", "Noon", "Night"],
+}
+
+// Slots added as the dose count goes up, in this order.
+const DEFAULT_SLOTS = ["Morning", "Noon", "Evening", "Night"]
+const MAX_PRESET_COUNT = 4
+
+/** Friendly name for a dose row: the preset's name, or the part of day. */
+function doseName(slot) {
+  if (isPresetSlot(slot)) return presetLabel(slot)
+  const m = slotMinutes(slot)
+  if (m < 11 * 60) return t("time.morning")
+  if (m < 15 * 60) return t("time.noon")
+  if (m < 20 * 60) return t("time.evening")
+  return t("time.night")
 }
 
 const PILL_QUICK = ["1/4", "1/2", "1", "2", "3"]
@@ -122,6 +133,14 @@ function MedicationForm({ medication }) {
   const durationText = useNativeState(String(form.config.courseDuration ?? ""))
 
   const isCourse = form.type === "course"
+  const rowBg = [listRowBackground(colors.surface)]
+  const countOptions = [
+    ...new Set([1, 2, 3, MAX_PRESET_COUNT, form.times.length]),
+  ].sort((a, b) => a - b)
+  // Show doses in time order; `index` is the stored position.
+  const doseRows = form.times
+    .map((slot, index) => ({ slot, index }))
+    .sort((a, b) => slotMinutes(a.slot) - slotMinutes(b.slot))
   const unitKey = form.dosageUnit || "pill"
 
   // --- Actions -------------------------------------------------------------
@@ -171,21 +190,36 @@ function MedicationForm({ medication }) {
     ])
   }
 
-  const setTimes = (times) => update({ times, frequency: frequencyFor(times) })
+  // Doses are stored in order; each index owns a history key, so rows are
+  // only ever appended or removed (never reordered) and keys move with them.
+  const keysFor = () => form.keys ?? medication?.keys ?? []
 
-  const setFrequency = (freq) => {
-    const type = isCourse ? "course" : "daily"
-    if (freq === "Custom") {
-      update({ type, frequency: "Custom" })
+  const setCount = (n) => {
+    const count = Number(n)
+    const times = [...form.times]
+    let keys = [...keysFor()]
+    if (count > times.length) {
+      const unused = DEFAULT_SLOTS.filter((d) => !times.includes(d))
+      while (times.length < count) times.push(unused.shift() ?? "8:00 AM")
     } else {
-      update({ type, frequency: freq, times: FREQUENCY_PRESETS[freq] })
+      // Drop the latest doses first
+      while (times.length > count) {
+        let last = 0
+        times.forEach((slot, i) => {
+          if (slotMinutes(slot) >= slotMinutes(times[last])) last = i
+        })
+        times.splice(last, 1)
+        keys.splice(last, 1)
+      }
     }
+    keys = keys.slice(0, times.length)
+    update({ times, keys, frequency: frequencyFor(times) })
   }
 
-  const setSlot = (index, value) => {
+  const setDoseTime = (index, date) => {
     const times = [...form.times]
-    times[index] = value === SPECIFIC_TIME ? "8:00 AM" : value
-    update({ times })
+    times[index] = formatClockTime(date)
+    update({ times, frequency: frequencyFor(times) })
   }
 
   const setReminders = async (on) => {
@@ -200,11 +234,6 @@ function MedicationForm({ medication }) {
       }
     }
     update({ notificationEnabled: on })
-  }
-
-  const reminderDate = (slot) => {
-    const custom = parseClockTime(form.notificationTimes?.[slot])
-    return minutesToDate(custom ?? slotMinutes(slot))
   }
 
   // --- Render --------------------------------------------------------------
@@ -250,10 +279,10 @@ function MedicationForm({ medication }) {
         />
       </Stack.Toolbar>
 
-      <Host style={{ flex: 1 }}>
-        <Form modifiers={[tint(colors.accent)]}>
+      <Host style={{ flex: 1, backgroundColor: colors.background }}>
+        <Form modifiers={[tint(colors.accent), scrollContentBackground("hidden")]}>
           {/* Name */}
-          <Section>
+          <Section modifiers={rowBg}>
             <TextField
               text={nameText}
               placeholder={t("form.namePlaceholder")}
@@ -264,7 +293,7 @@ function MedicationForm({ medication }) {
           </Section>
 
           {/* Dose */}
-          <Section title={t("form.dose")}>
+          <Section modifiers={rowBg} title={t("form.dose")}>
             <LabeledContent label={t("form.amount")}>
               <TextField
                 text={amountText}
@@ -299,84 +328,45 @@ function MedicationForm({ medication }) {
             ) : null}
           </Section>
 
-          {/* Schedule */}
-          <Section title={t("form.schedule")}>
+          {/* Schedule: how many times a day, then one time per dose */}
+          <Section modifiers={rowBg} title={t("form.schedule")}>
             <Picker
               label={t("form.frequency")}
-              selection={form.frequency in FREQUENCY_PRESETS ? form.frequency : "Custom"}
-              onSelectionChange={setFrequency}
+              selection={String(form.times.length)}
+              onSelectionChange={setCount}
               modifiers={[pickerStyle("menu")]}
             >
-              <Text modifiers={[tag("1x Daily")]}>{t("form.onceDay")}</Text>
-              <Text modifiers={[tag("2x Daily")]}>{t("form.twiceDay")}</Text>
-              <Text modifiers={[tag("3x Daily")]}>{t("form.threeDay")}</Text>
-              <Text modifiers={[tag("Custom")]}>{t("form.customSchedule")}</Text>
+              {countOptions.map((n) => (
+                <Text key={n} modifiers={[tag(String(n))]}>
+                  {n === 1
+                    ? t("form.onceDay")
+                    : n === 2
+                      ? t("form.twiceDay")
+                      : t("schedule.timesPerDay", { count: n })}
+                </Text>
+              ))}
             </Picker>
 
-            {form.times.map((slot, index) => {
-              const preset = isPresetSlot(slot)
-              const label =
-                form.times.length > 1
-                  ? t("form.doseN", { n: index + 1 })
-                  : t("form.timeOfDay")
-              const canRemove = form.frequency === "Custom" && form.times.length > 1
-              return (
-                <VStack key={`slot-${index}`} alignment="leading" spacing={8}>
-                  <HStack spacing={12}>
-                    <Picker
-                      label={label}
-                      selection={preset ? slot : SPECIFIC_TIME}
-                      onSelectionChange={(v) => setSlot(index, v)}
-                      modifiers={[pickerStyle("menu")]}
-                    >
-                      {PRESET_SLOTS.map((p) => (
-                        <Text key={p} modifiers={[tag(p)]}>
-                          {presetLabel(p)}
-                        </Text>
-                      ))}
-                      <Text modifiers={[tag(SPECIFIC_TIME)]}>
-                        {t("form.specificTime")}
-                      </Text>
-                    </Picker>
-                    {canRemove ? (
-                      <Button
-                        systemImage="minus.circle.fill"
-                        label={t("form.removeTime")}
-                        role="destructive"
-                        onPress={() =>
-                          setTimes(form.times.filter((_, i) => i !== index))
-                        }
-                        modifiers={[
-                          buttonStyle("borderless"),
-                          labelStyle("iconOnly"),
-                          foregroundStyle(colors.danger),
-                        ]}
-                      />
-                    ) : null}
-                  </HStack>
-                  {!preset ? (
-                    <DatePicker
-                      title={t("form.at")}
-                      selection={minutesToDate(slotMinutes(slot))}
-                      displayedComponents={["hourAndMinute"]}
-                      onDateChange={(date) => setSlot(index, formatClockTime(date))}
-                    />
-                  ) : null}
-                </VStack>
-              )
-            })}
-
-            {form.frequency === "Custom" ? (
-              <Button
-                systemImage="plus.circle.fill"
-                label={t("form.addTime")}
-                onPress={() => setTimes([...form.times, "8:00 AM"])}
-              />
-            ) : null}
+            {doseRows.map(({ slot, index }) => (
+              <HStack key={`dose-${index}`} spacing={12}>
+                <Label
+                  title={doseName(slot)}
+                  systemImage={slotSymbol(slot, slotMinutes(slot))}
+                />
+                <Spacer />
+                <DatePicker
+                  title={doseName(slot)}
+                  selection={minutesToDate(slotMinutes(slot))}
+                  displayedComponents={["hourAndMinute"]}
+                  onDateChange={(date) => setDoseTime(index, date)}
+                  modifiers={[labelsHidden()]}
+                />
+              </HStack>
+            ))}
           </Section>
 
           {/* Duration */}
-          <Section
+          <Section modifiers={rowBg}
             title={t("form.duration")}
             footer={
               <Text>
@@ -441,7 +431,7 @@ function MedicationForm({ medication }) {
           </Section>
 
           {/* Reminders */}
-          <Section
+          <Section modifiers={rowBg}
             title={t("form.reminders")}
             footer={<Text>{t("form.remindersFooter")}</Text>}
           >
@@ -451,28 +441,10 @@ function MedicationForm({ medication }) {
               isOn={form.notificationEnabled}
               onIsOnChange={setReminders}
             />
-            {form.notificationEnabled
-              ? form.times.map((slot) => (
-                  <DatePicker
-                    key={`reminder-${slot}`}
-                    title={slotLabel(slot)}
-                    selection={reminderDate(slot)}
-                    displayedComponents={["hourAndMinute"]}
-                    onDateChange={(date) =>
-                      update({
-                        notificationTimes: {
-                          ...form.notificationTimes,
-                          [slot]: formatClockTime(date),
-                        },
-                      })
-                    }
-                  />
-                ))
-              : null}
           </Section>
 
           {/* Appearance */}
-          <Section title={t("form.appearance")}>
+          <Section modifiers={rowBg} title={t("form.appearance")}>
             <VStack alignment="leading" spacing={14} modifiers={[padding({ vertical: 6 })]}>
               {chunk(MED_COLORS, 6).map((row, r) => (
                 <HStack key={`colors-${r}`}>
@@ -539,7 +511,7 @@ function MedicationForm({ medication }) {
           </Section>
 
           {!isNew ? (
-            <Section>
+            <Section modifiers={rowBg}>
               <Button
                 role="destructive"
                 label={t("button.deleteMedication")}

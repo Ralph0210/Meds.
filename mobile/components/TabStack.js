@@ -13,8 +13,6 @@ export default function TabStack() {
         headerLargeTitleEnabled: false,
         headerTransparent: true,
         headerShadowVisible: false,
-        // iOS 26+: content fades under the bar instead of a hard divider
-        scrollEdgeEffects: { top: "soft" },
         headerTintColor: colors.accent,
         headerTitleStyle: { color: colors.label },
         contentStyle: { backgroundColor: colors.background },

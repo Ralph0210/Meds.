@@ -1,25 +1,26 @@
 /**
- * Medication tag colors. Generated in OKLCH at one lightness and chroma
- * (light L≈0.66, dark L≈0.76) so the set reads as a family and sits well
- * next to the lavender accent. The light hex is what gets stored; the dark
- * variant is picked at render time.
+ * Medication colors: two-tone dusty pastels, softened to sit with the oat
+ * cream and orchid accent. Each entry has a glyph color and a pale tile
+ * behind it, for light and dark appearance. Generated
+ * in OKLCH at matched lightness/chroma so no color looks heavier than the
+ * others. `light` (the light-mode glyph) is the value stored in the database.
  */
 export const MED_COLORS = [
-  { id: "red", light: "#D66F6E", dark: "#F6908D" },
-  { id: "orange", light: "#D17746", dark: "#F19869" },
-  { id: "yellow", light: "#B78A2C", dark: "#D5AA56" },
-  { id: "green", light: "#5DA56E", dark: "#7FC48E" },
-  { id: "mint", light: "#4CA492", dark: "#71C3B1" },
-  { id: "teal", light: "#44A1B1", dark: "#6BC0CF" },
-  { id: "blue", light: "#4B99D7", dark: "#6FB8F5" },
-  { id: "indigo", light: "#798DDC", dark: "#98ACFA" },
-  { id: "purple", light: "#9E80D1", dark: "#BCA0EF" },
-  { id: "pink", light: "#C673A3", dark: "#E593C2" },
-  { id: "brown", light: "#AC8B6B", dark: "#CBAA8B" },
-  { id: "gray", light: "#8B92A2", dark: "#AAB1C1" },
+  { id: "red", light: "#C06A64", dark: "#F4A69F", tileLight: "#FDE7E4", tileDark: "#402927" },
+  { id: "orange", light: "#B47548", dark: "#E9B089", tileLight: "#FDE8DC", tileDark: "#3E2C1F" },
+  { id: "yellow", light: "#AB8845", dark: "#D8B981", tileLight: "#F6EBD8", tileDark: "#392F1B" },
+  { id: "green", light: "#659466", dark: "#A1CBA1", tileLight: "#E2F2E2", tileDark: "#253525" },
+  { id: "mint", light: "#569484", dark: "#96CBBB", tileLight: "#DBF3EC", tileDark: "#1C362F" },
+  { id: "teal", light: "#5191A1", dark: "#92C8D6", tileLight: "#D9F2F9", tileDark: "#1A353B" },
+  { id: "blue", light: "#5E8AB8", dark: "#9BC2EB", tileLight: "#E1EFFD", tileDark: "#233242" },
+  { id: "indigo", light: "#807EBA", dark: "#B8B7EE", tileLight: "#EBEBFE", tileDark: "#2E2E42" },
+  { id: "purple", light: "#9D73B0", dark: "#D3AEE4", tileLight: "#F4E8FA", tileDark: "#372B3D" },
+  { id: "pink", light: "#B36D89", dark: "#E8A8C0", tileLight: "#FDE6EE", tileDark: "#3F2931" },
+  { id: "brown", light: "#9E7F6A", dark: "#D4B7A4", tileLight: "#F7EAE2", tileDark: "#392E26" },
+  { id: "gray", light: "#8C828E", dark: "#C3BAC5", tileLight: "#F0EBF1", tileDark: "#332E34" },
 ]
 
-export const DEFAULT_MED_COLOR = MED_COLORS[8].light // purple, matches the accent
+export const DEFAULT_MED_COLOR = MED_COLORS[8].light // purple, kin to the orchid accent
 
 // Colors stored by earlier versions, mapped to the closest palette entry.
 // Stored values are left alone until the user edits that medication.
@@ -35,7 +36,32 @@ const LEGACY = {
   "#3498db": "blue",
   "#1abc9c": "mint",
   "#f1c40f": "yellow",
-  // Apple system colors (pre-release builds of this redesign)
+  // Candy pastels from an earlier build of this redesign
+  "#e05860": "red",
+  "#d16d23": "orange",
+  "#c08a12": "yellow",
+  "#3da454": "green",
+  "#23a28c": "mint",
+  "#139cb6": "teal",
+  "#2f91e2": "blue",
+  "#7880e5": "indigo",
+  "#a272d4": "purple",
+  "#cd6199": "pink",
+  "#b27f5c": "brown",
+  "#868b9f": "gray",
+  // Pre-release builds of this redesign
+  "#d66f6e": "red",
+  "#d17746": "orange",
+  "#b78a2c": "yellow",
+  "#5da56e": "green",
+  "#4ca492": "mint",
+  "#44a1b1": "teal",
+  "#4b99d7": "blue",
+  "#798ddc": "indigo",
+  "#9e80d1": "purple",
+  "#c673a3": "pink",
+  "#ac8b6b": "brown",
+  "#8b92a2": "gray",
   "#ff3b30": "red",
   "#ff9500": "orange",
   "#ffcc00": "yellow",
@@ -71,6 +97,27 @@ export function resolveMedColor(hex, scheme = "light") {
   const entry = findEntry(hex)
   if (!entry) return hex || DEFAULT_MED_COLOR
   return scheme === "dark" ? entry.dark : entry.light
+}
+
+/**
+ * Glyph + tile colors for a stored color, for the current appearance.
+ * Unknown custom hexes get a translucent tile of themselves.
+ */
+export function medTile(hex, scheme = "light") {
+  const entry = findEntry(hex)
+  if (!entry) {
+    const fg = hex || DEFAULT_MED_COLOR
+    return { fg, bg: withAlpha(fg, scheme === "dark" ? 0.22 : 0.14) }
+  }
+  return scheme === "dark"
+    ? { fg: entry.dark, bg: entry.tileDark }
+    : { fg: entry.light, bg: entry.tileLight }
+}
+
+/** Glyph + tile for a palette id ("green", "blue"...). */
+export function paletteTile(id, scheme = "light") {
+  const entry = MED_COLORS.find((c) => c.id === id) || MED_COLORS[0]
+  return medTile(entry.light, scheme)
 }
 
 /** A palette color by id ("green", "blue"...), for the current appearance. */

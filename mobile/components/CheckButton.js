@@ -92,7 +92,7 @@ export default function CheckButton({
         <Animated.View style={checkStyle}>
           <SymbolView
             name="checkmark"
-            tintColor="#FFFFFF"
+            tintColor={colors.onAccent}
             size={size * 0.5}
             weight="bold"
           />

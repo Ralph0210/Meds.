@@ -1,13 +1,13 @@
 import { View } from "react-native"
 import { SymbolView } from "expo-symbols"
 import { useTheme } from "../theme"
-import { resolveMedColor, withAlpha } from "../theme/medColors"
+import { medTile } from "../theme/medColors"
 import { symbolForIcon } from "../theme/icons"
 
-/** Rounded tile with the medication's SF Symbol, tinted by its color. */
+/** Pastel tile with the medication's SF Symbol in its color. */
 export default function MedIcon({ icon, color, size = 40, dimmed = false }) {
   const { scheme } = useTheme()
-  const tint = resolveMedColor(color, scheme)
+  const { fg, bg } = medTile(color, scheme)
   return (
     <View
       style={{
@@ -15,7 +15,7 @@ export default function MedIcon({ icon, color, size = 40, dimmed = false }) {
         height: size,
         borderRadius: size * 0.3,
         borderCurve: "continuous",
-        backgroundColor: withAlpha(tint, scheme === "dark" ? 0.22 : 0.14),
+        backgroundColor: bg,
         alignItems: "center",
         justifyContent: "center",
         opacity: dimmed ? 0.5 : 1,
@@ -23,7 +23,7 @@ export default function MedIcon({ icon, color, size = 40, dimmed = false }) {
     >
       <SymbolView
         name={symbolForIcon(icon)}
-        tintColor={tint}
+        tintColor={fg}
         size={size * 0.52}
         weight="semibold"
         resizeMode="scaleAspectFit"

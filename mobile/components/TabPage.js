@@ -37,6 +37,9 @@ const TabPage = forwardRef(function TabPage(
       <Stack.Screen
         options={{
           title: collapsed ? title : "",
+          // The large title lives under the bar, so the iOS 26 edge effect
+          // stays off until it has scrolled away, then content fades softly.
+          scrollEdgeEffects: { top: collapsed ? "soft" : "hidden" },
           // iOS 26+ draws its own scroll-edge effect under the bar. Earlier
           // systems get a material once content scrolls underneath.
           headerBlurEffect: HAS_GLASS

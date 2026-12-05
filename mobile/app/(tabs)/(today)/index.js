@@ -127,51 +127,39 @@ export default function TodayScreen() {
               isToday={isToday}
               isFuture={isFuture}
             />
-            {groups.map((group) => {
-              const done = group.doses.every((d) => takenData[d.key] === true)
-              return (
-                <ListSection
-                  key={group.slot}
-                  separatorInset={68}
-                  header={
-                    <View style={styles.slotHeader}>
-                      <SymbolView
-                        name={slotSymbol(group.slot, group.minutes)}
-                        tintColor={colors.accent}
-                        size={18}
-                        type="monochrome"
-                      />
-                      <Text
-                        style={[Type.title3, { color: colors.label }]}
-                        accessibilityRole="header"
-                      >
-                        {slotLabel(group.slot)}
-                      </Text>
-                    </View>
-                  }
-                  headerAccessory={
-                    done && !isFuture ? (
-                      <SymbolView
-                        name="checkmark.circle.fill"
-                        tintColor={colors.success}
-                        size={20}
-                      />
-                    ) : null
-                  }
-                >
-                  {group.doses.map((dose) => (
-                    <DoseRow
-                      key={dose.key}
-                      dose={dose}
-                      date={selectedDate}
-                      taken={takenData[dose.key] === true}
-                      canToggle={!isFuture}
-                      onToggle={onToggle}
+            {groups.map((group) => (
+              <ListSection
+                key={group.slot}
+                separatorInset={68}
+                header={
+                  <View style={styles.slotHeader}>
+                    <SymbolView
+                      name={slotSymbol(group.slot, group.minutes)}
+                      tintColor={colors.accent}
+                      size={18}
+                      type="monochrome"
                     />
-                  ))}
+                    <Text
+                      style={[Type.title3, { color: colors.label }]}
+                      accessibilityRole="header"
+                    >
+                      {slotLabel(group.slot)}
+                    </Text>
+                  </View>
+                }
+              >
+                {group.doses.map((dose) => (
+                  <DoseRow
+                    key={dose.key}
+                    dose={dose}
+                    date={selectedDate}
+                    taken={takenData[dose.key] === true}
+                    canToggle={!isFuture}
+                    onToggle={onToggle}
+                  />
+                ))}
                 </ListSection>
-              )
-            })}
+            ))}
           </>
         )}
       </TabPage>

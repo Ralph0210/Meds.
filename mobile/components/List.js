@@ -2,7 +2,7 @@ import { Children, Fragment, isValidElement } from "react"
 import { View, Text, Pressable, StyleSheet } from "react-native"
 import { SymbolView } from "expo-symbols"
 import { useTheme, Spacing, Radius, Type } from "../theme"
-import { paletteColor } from "../theme/medColors"
+import { paletteTile } from "../theme/medColors"
 
 /**
  * iOS inset-grouped list section: optional header, a rounded card holding
@@ -125,13 +125,13 @@ export function ListRow({
   )
 }
 
-/** Settings-style colored square with a white SF Symbol. `tone` is a palette id. */
+/** Settings-style rounded square: pastel tile with a colored symbol. `tone` is a palette id. */
 export function SettingsIcon({ symbol, tone = "gray" }) {
   const { scheme } = useTheme()
-  const color = paletteColor(tone, scheme)
+  const { fg, bg } = paletteTile(tone, scheme)
   return (
-    <View style={[styles.settingsIcon, { backgroundColor: color }]}>
-      <SymbolView name={symbol} tintColor="#FFFFFF" size={17} weight="semibold" />
+    <View style={[styles.settingsIcon, { backgroundColor: bg }]}>
+      <SymbolView name={symbol} tintColor={fg} size={17} weight="semibold" />
     </View>
   )
 }

@@ -3,7 +3,7 @@ import { useRouter } from "expo-router"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { SymbolView } from "expo-symbols"
 import GlassButton from "../components/GlassButton"
-import { paletteColor } from "../theme/medColors"
+import { paletteTile } from "../theme/medColors"
 import { useTheme, Spacing, Type } from "../theme"
 import { t } from "../lib/i18n"
 
@@ -18,11 +18,12 @@ export default function PrivacySheet() {
   const router = useRouter()
   const insets = useSafeAreaInsets()
   const { colors, scheme } = useTheme()
+  const badge = paletteTile("green", scheme)
 
   return (
     <View style={[styles.container, { paddingBottom: insets.bottom + Spacing.lg }]}>
-      <View style={[styles.badge, { backgroundColor: paletteColor("green", scheme) }]}>
-        <SymbolView name="lock.shield.fill" tintColor="#FFFFFF" size={34} />
+      <View style={[styles.badge, { backgroundColor: badge.bg }]}>
+        <SymbolView name="lock.shield.fill" tintColor={badge.fg} size={34} />
       </View>
       <Text style={[Type.title1, styles.title, { color: colors.label }]}>
         {t("privacy.title")}

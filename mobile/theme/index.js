@@ -1,47 +1,54 @@
 import { useColorScheme } from "react-native"
 
 /**
- * One palette: neutral iOS grays + a single lavender accent taken from the
- * app icon. Medication colors (theme/medColors.js) share its lightness and
- * saturation so nothing clashes.
+ * Meds. identity: lavender pill on oat paper. A warm cream ground, plum ink
+ * and one purple accent taken from the app icon. Neutrals carry a trace of
+ * the plum (mauve grays, plum-black) so the warm paper and the cool purple
+ * meet halfway instead of clashing. Cards are flat white, no shadows.
  *
- * iOS semantic colors (UIKit system colors) as hex/rgba so they work everywhere:
- * RN styles, react-native-svg, Reanimated color interpolation and SwiftUI.
+ * Hex/rgba only, so values work in RN styles, SVG, Reanimated and SwiftUI.
  */
+const ACCENTS = {
+  violet: { light: "#7B50B9", soft: "#EDE5FE", dark: "#B699EB", softDark: "#332647" },
+  orchid: { light: "#944AAA", soft: "#F5E2FB", dark: "#CA92DC", softDark: "#3A2341" },
+  plum: { light: "#723776", soft: "#F8E1F9", dark: "#CF9ED1", softDark: "#3D233E" },
+}
+const ACCENT = ACCENTS.orchid
+
 const light = {
-  background: "#F2F2F7", // systemGroupedBackground
-  surface: "#FFFFFF", // secondarySystemGroupedBackground
-  surfaceRaised: "#F2F2F7", // tertiarySystemGroupedBackground
-  fill: "rgba(120,120,128,0.12)", // tertiarySystemFill
-  fillStrong: "rgba(120,120,128,0.2)", // secondarySystemFill
-  label: "#000000",
-  secondaryLabel: "rgba(60,60,67,0.6)",
-  tertiaryLabel: "rgba(60,60,67,0.3)",
-  separator: "rgba(60,60,67,0.18)",
-  accent: "#7559C4", // lavender, from the app icon (5.2:1 on white)
-  accentSoft: "rgba(117,89,196,0.12)",
+  background: "#F8F1EA", // oat cream
+  surface: "#FFFFFF",
+  surfaceRaised: "#F2E7DF",
+  fill: "rgba(70,35,70,0.06)",
+  fillStrong: "rgba(70,35,70,0.11)",
+  label: "#291C2C", // plum ink
+  secondaryLabel: "#7A6D79", // mauve gray
+  tertiaryLabel: "#BFB3BC",
+  separator: "rgba(70,35,70,0.10)",
+  accent: ACCENT.light,
+  accentSoft: ACCENT.soft,
   onAccent: "#FFFFFF",
-  success: "#7559C4", // completion uses the accent: one color for "done"
-  danger: "#DB4241",
-  ringTrack: "rgba(120,120,128,0.16)",
+  success: ACCENT.light, // "done" uses the accent: one color for completion
+  danger: "#D24F39",
+  ringTrack: "rgba(70,35,70,0.08)",
 }
 
 const dark = {
-  background: "#000000",
-  surface: "#1C1C1E",
-  surfaceRaised: "#2C2C2E",
-  fill: "rgba(118,118,128,0.24)",
-  fillStrong: "rgba(118,118,128,0.32)",
-  label: "#FFFFFF",
-  secondaryLabel: "rgba(235,235,245,0.6)",
-  tertiaryLabel: "rgba(235,235,245,0.3)",
-  separator: "rgba(84,84,88,0.6)",
-  accent: "#9680DF",
-  accentSoft: "rgba(150,128,223,0.2)",
-  onAccent: "#FFFFFF",
-  success: "#9680DF",
-  danger: "#EF6661",
-  ringTrack: "rgba(118,118,128,0.3)",
+  background: "#120E13", // plum night
+  surface: "#1D171E",
+  surfaceRaised: "#2A222B",
+  fill: "rgba(240,225,245,0.07)",
+  fillStrong: "rgba(240,225,245,0.13)",
+  label: "#F5F0F6",
+  secondaryLabel: "#AAA1AD",
+  tertiaryLabel: "#635A65",
+  separator: "rgba(240,225,245,0.10)",
+  accent: ACCENT.dark,
+  accentSoft: ACCENT.softDark,
+  onAccent: "#1D171E", // plum ink on the light dark-mode accent
+  success: ACCENT.dark,
+  danger: "#ED7761",
+  ringTrack: "rgba(240,225,245,0.11)",
 }
 
 export const Palette = { light, dark }
@@ -49,7 +56,9 @@ export const Palette = { light, dark }
 /** Current colors + scheme. Re-renders when the system appearance changes. */
 export function useTheme() {
   const scheme = useColorScheme() === "dark" ? "dark" : "light"
-  return { colors: Palette[scheme], scheme, isDark: scheme === "dark" }
+  const colors = Palette[scheme]
+  const isDark = scheme === "dark"
+  return { colors, scheme, isDark }
 }
 
 export const Spacing = {
@@ -71,17 +80,21 @@ export const Radius = {
   full: 999,
 }
 
-/** iOS Dynamic Type sizes (default "Large" setting). */
+/**
+ * iOS Dynamic Type sizes (default "Large" setting). Titles use SF Pro
+ * Rounded for a friendlier voice; reading text stays SF Pro.
+ */
+const ROUNDED = "ui-rounded"
 export const Type = {
-  largeTitle: { fontSize: 34, lineHeight: 41, fontWeight: "700" },
-  title1: { fontSize: 28, lineHeight: 34, fontWeight: "700" },
-  title2: { fontSize: 22, lineHeight: 28, fontWeight: "700" },
-  title3: { fontSize: 20, lineHeight: 25, fontWeight: "600" },
+  largeTitle: { fontFamily: ROUNDED, fontSize: 34, lineHeight: 41, fontWeight: "800" },
+  title1: { fontFamily: ROUNDED, fontSize: 28, lineHeight: 34, fontWeight: "700" },
+  title2: { fontFamily: ROUNDED, fontSize: 22, lineHeight: 28, fontWeight: "700" },
+  title3: { fontFamily: ROUNDED, fontSize: 20, lineHeight: 25, fontWeight: "700" },
   headline: { fontSize: 17, lineHeight: 22, fontWeight: "600" },
   body: { fontSize: 17, lineHeight: 22, fontWeight: "400" },
   callout: { fontSize: 16, lineHeight: 21, fontWeight: "400" },
   subheadline: { fontSize: 15, lineHeight: 20, fontWeight: "400" },
   footnote: { fontSize: 13, lineHeight: 18, fontWeight: "400" },
   caption: { fontSize: 12, lineHeight: 16, fontWeight: "500" },
-  rounded: { fontFamily: "ui-rounded" },
+  rounded: { fontFamily: ROUNDED },
 }

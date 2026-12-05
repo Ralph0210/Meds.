@@ -11,10 +11,10 @@
     "splash": {
       "image": "./assets/splash.png",
       "resizeMode": "contain",
-      "backgroundColor": "#ffffff",
+      "backgroundColor": "#F8F1EA",
       "dark": {
         "image": "./assets/splash.png",
-        "backgroundColor": "#000000"
+        "backgroundColor": "#120E13"
       }
     },
     "ios": {
