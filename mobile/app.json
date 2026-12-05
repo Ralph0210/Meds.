@@ -12,6 +12,7 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.ralph0210.medtracker",
       "appleTeamId": "328JJAU25F",
+      "icon": "./assets/AppIcon.icon",
       "buildNumber": "2",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
@@ -55,7 +56,7 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#0b0c0e"
+        "backgroundColor": "#F8F1EA"
       },
       "package": "com.ralph0210.medtracker"
     },
